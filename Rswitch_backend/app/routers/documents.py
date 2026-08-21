@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlmodel import Session, select
 
-from app.core.permissions import require_own_participant, require_staff, scope_participant_id
+from app.core.permissions import require_own_participant, require_participant_upload, require_staff, scope_participant_id
 from app.core.security import get_current_user
 from app.db import get_session
 from app.models.document import ComplianceDocument, RequiredDocumentType
@@ -40,8 +40,9 @@ async def upload_document(
     notes: str = Form(""),
     file: UploadFile = File(...),
     session: Session = Depends(get_session),
-    _: User = Depends(require_staff),
+    current_user: User = Depends(get_current_user),
 ):
+    require_participant_upload(participant_id, current_user)
     data = await file.read()
     storage_key = f"documents/{participant_id}/{uuid4()}-{file.filename}"
     put_file(storage_key, data, file.content_type or "application/octet-stream")

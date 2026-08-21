@@ -6,7 +6,8 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlmodel import Session, select
 
-from app.core.permissions import require_own_participant, require_staff, scope_participant_id
+from app.core.permissions import require_own_participant, require_participant_upload, scope_participant_id
+from app.core.security import get_current_user
 from app.db import get_session
 from app.models.enums import SubmissionResult
 from app.models.integration import Integration
@@ -58,8 +59,9 @@ async def upload_submission(
     period: str = Form(...),
     file: UploadFile = File(...),
     session: Session = Depends(get_session),
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(get_current_user),
 ):
+    require_participant_upload(participant_id, current_user)
     template = session.exec(
         select(IngestionTemplate)
         .where(IngestionTemplate.participant_id == participant_id)

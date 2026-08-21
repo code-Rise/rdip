@@ -37,7 +37,6 @@ const NAV: {
   count?: (o: any) => number;
 }[] = [
   { to: "/", label: "Overview", moduleKey: "overview", icon: LayoutGrid },
-  { to: "/upload", label: "Submit file", moduleKey: "upload", icon: UploadCloud },
   {
     to: "/participants",
     label: "Participants",
@@ -67,7 +66,7 @@ const NAV: {
     count: (o) => o?.open_issues_total,
   },
   { to: "/settings", label: "Configuration", moduleKey: "settings", icon: SlidersHorizontal },
-  { to: "/participant", label: "My reporting", moduleKey: "myPortal", icon: Building2 },
+  { to: "/participant", label: "My reporting", moduleKey: "myPortal", icon: UploadCloud },
 ];
 
 export function AppShell({ crumb, children }: { crumb: string; children: React.ReactNode }) {
@@ -87,8 +86,10 @@ export function AppShell({ crumb, children }: { crumb: string; children: React.R
     // A participant login shouldn't even be able to reach a staff-only
     // route by typing the URL — every list/detail endpoint is scoped
     // server-side too, but there's no reason to let them land on a screen
-    // that will just 403.
-    if (isParticipantAccount && location.pathname !== "/participant") {
+    // that will just 403. /upload is the exception: uploading is the
+    // participant's own action now.
+    const allowedForParticipant = location.pathname === "/participant" || location.pathname === "/upload";
+    if (isParticipantAccount && !allowedForParticipant) {
       navigate({ to: "/participant" });
     }
   }, [isAuthenticated, isParticipantAccount, location.pathname]);

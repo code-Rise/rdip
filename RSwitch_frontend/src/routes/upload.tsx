@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AppShell, PageHeader, PrimaryButton, SecondaryButton } from "@/components/AppShell";
+import { useAuth } from "@/context/AuthContext";
 import { apiGet, apiUpload } from "@/lib/api";
 
 export const Route = createFileRoute("/upload")({
@@ -12,14 +13,30 @@ const PERIOD_LABEL = new Date().toLocaleDateString("en-US", { month: "long", yea
 
 function UploadRoute() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isParticipantAccount = user?.role === "participant";
   const search = useSearch({ strict: false }) as { participant?: string };
   const { data: participants } = useQuery({
     queryKey: ["participants"],
     queryFn: () => apiGet("/participants"),
+    enabled: !isParticipantAccount,
   });
-  const [participantId, setParticipantId] = useState(search.participant ?? "");
+  const { data: myParticipant } = useQuery({
+    queryKey: ["participants", "me"],
+    queryFn: () => apiGet("/participants/me"),
+    enabled: isParticipantAccount,
+  });
+  const [participantId, setParticipantId] = useState(
+    isParticipantAccount ? String(user!.participantId) : search.participant ?? "",
+  );
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<any | null>(null);
+
+  useEffect(() => {
+    // Uploading is the participant's own action now — RSwitch staff no
+    // longer submit data on anyone's behalf.
+    if (user && !isParticipantAccount) navigate({ to: "/" });
+  }, [user, isParticipantAccount]);
 
   const { data: templates } = useQuery({
     queryKey: ["templates"],
@@ -61,21 +78,27 @@ function UploadRoute() {
       <hr className="border-border" />
       <div className="grid grid-cols-[1fr_300px] gap-8 px-14 py-8">
         <div className="flex flex-col gap-5">
-          <select
-            className="h-9 w-64 rounded border border-[#EBEBEB] bg-white px-2"
-            value={participantId}
-            onChange={(e) => {
-              setParticipantId(e.target.value);
-              setResult(null);
-            }}
-          >
-            <option value="">Select a participant</option>
-            {(participants ?? []).map((p: any) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          {isParticipantAccount ? (
+            <div className="h-9 w-64 rounded border border-border bg-white px-2 flex items-center font-medium">
+              {myParticipant?.name ?? "…"}
+            </div>
+          ) : (
+            <select
+              className="h-9 w-64 rounded border border-[#EBEBEB] bg-white px-2"
+              value={participantId}
+              onChange={(e) => {
+                setParticipantId(e.target.value);
+                setResult(null);
+              }}
+            >
+              <option value="">Select a participant</option>
+              {(participants ?? []).map((p: any) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          )}
 
           {!result && (
             <div className="rounded-lg border border-dashed border-[#C9C9C9] bg-white p-12 text-center">
@@ -185,12 +208,14 @@ function UploadRoute() {
                 </div>
               ))}
             </div>
-            <SecondaryButton
-              className="mt-4 w-full justify-center"
-              onClick={() => navigate({ to: "/settings" })}
-            >
-              Edit template
-            </SecondaryButton>
+            {!isParticipantAccount && (
+              <SecondaryButton
+                className="mt-4 w-full justify-center"
+                onClick={() => navigate({ to: "/settings" })}
+              >
+                Edit template
+              </SecondaryButton>
+            )}
           </aside>
         )}
       </div>

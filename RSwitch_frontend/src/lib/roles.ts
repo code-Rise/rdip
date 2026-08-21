@@ -14,7 +14,6 @@ export const ROLES: { id: Role; label: string }[] = [
 
 export type ModuleKey =
   | "overview"
-  | "upload"
   | "participants"
   | "integrations"
   | "compliance"
@@ -24,7 +23,6 @@ export type ModuleKey =
 
 export const CAPS: Record<ModuleKey, Record<Role, Capability>> = {
   overview: { compliance: "V", business: "V", board: "V", technical: "V", participant: "X" },
-  upload: { compliance: "M", business: "X", board: "X", technical: "M", participant: "X" },
   participants: { compliance: "V", business: "V", board: "V", technical: "M", participant: "X" },
   integrations: { compliance: "M", business: "V", board: "V", technical: "M", participant: "X" },
   compliance: { compliance: "M", business: "V", board: "V", technical: "V", participant: "X" },

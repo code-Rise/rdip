@@ -46,9 +46,12 @@ Two tiers, enforced server-side (not just hidden in the UI):
 - **Participant** logins are hard-scoped to exactly one participant —
   every endpoint filters to that participant's id server-side regardless
   of what the client asks for, and the frontend shows only their own
-  submissions, documents, and issues (read-only; uploads and status
-  changes stay staff-only, matching the original "participant or staff on
-  their behalf" ingestion model).
+  submissions, documents, and issues. Participants upload their own
+  transaction files and compliance documents — RSwitch staff can view
+  everything but cannot upload on a participant's behalf; the backend
+  rejects a staff-authenticated upload with 403 even if attempted
+  directly against the API. Status changes and issue tracking remain
+  RSwitch's job.
 
 ## Demo data & login credentials
 

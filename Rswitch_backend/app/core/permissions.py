@@ -27,3 +27,13 @@ def require_staff(current_user: User = Depends(get_current_user)) -> User:
 def require_own_participant(participant_id: int, scope: Optional[int]) -> None:
     if scope is not None and participant_id != scope:
         raise HTTPException(status_code=403, detail="Not your participant record")
+
+
+def require_participant_upload(participant_id: int, current_user: User) -> None:
+    """Submissions and compliance documents are uploaded by the participant
+    themselves — never by RSwitch staff on their behalf. Staff still see
+    everything; they just don't perform this action."""
+    if current_user.role != UserRole.participant:
+        raise HTTPException(status_code=403, detail="Only the participant can upload their own data")
+    if current_user.participant_id != participant_id:
+        raise HTTPException(status_code=403, detail="Not your participant record")

@@ -84,10 +84,14 @@ function ParticipantProfile() {
               {participant.is_active ? "Active" : "Inactive"}
             </p>
           </div>
-          {!isParticipantAccount && (
-            <div className="flex gap-2">
-              <SecondaryButton onClick={() => setStatusDialog(true)}>Set status</SecondaryButton>
-              <SecondaryButton onClick={() => setIssueDialog(true)}>New issue</SecondaryButton>
+          <div className="flex gap-2">
+            {!isParticipantAccount && (
+              <>
+                <SecondaryButton onClick={() => setStatusDialog(true)}>Set status</SecondaryButton>
+                <SecondaryButton onClick={() => setIssueDialog(true)}>New issue</SecondaryButton>
+              </>
+            )}
+            {isParticipantAccount && (
               <PrimaryButton
                 onClick={() =>
                   navigate({ to: "/upload", search: { participant: String(participantId) } as any })
@@ -95,8 +99,8 @@ function ParticipantProfile() {
               >
                 Upload file
               </PrimaryButton>
-            </div>
-          )}
+            )}
+          </div>
         </div>
         <div className="mt-5 flex gap-1">
           {TABS.map((t) => (
@@ -195,7 +199,7 @@ function ParticipantProfile() {
               Status is derived from the expiry date. Only{" "}
               <strong className="font-medium text-black">Missing</strong> is set by hand.
             </p>
-            {!isParticipantAccount && (
+            {isParticipantAccount && (
               <PrimaryButton onClick={() => setDocDialog(true)}>Upload document</PrimaryButton>
             )}
           </div>

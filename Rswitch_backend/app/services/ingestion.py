@@ -80,3 +80,17 @@ def validate_rows(rows: list[dict[str, Any]], columns: list[TemplateColumn]) -> 
                 if not re.fullmatch(pattern, value):
                     errors.append({"row": row_index, "field": column.name, "error": f"Does not match rule: {column.rule}"})
     return errors
+
+
+def summarize_rows(rows: list[dict[str, Any]], columns: list[TemplateColumn]) -> tuple[int, dict]:
+    """Row count and the sum of each numeric column — used for board-level
+    volume trends. Only meaningful to call on a submission that passed
+    validation."""
+    numeric_columns = [c.name for c in columns if c.type == "number"]
+    totals = {name: 0.0 for name in numeric_columns}
+    for row in rows:
+        for name in numeric_columns:
+            value = row.get(name, "")
+            if value != "":
+                totals[name] += float(value)
+    return len(rows), totals

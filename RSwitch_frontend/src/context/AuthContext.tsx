@@ -6,6 +6,7 @@ export interface UserProfile {
   email: string;
   fullName: string;
   role: Role;
+  participantId: number | null;
 }
 
 const ROLE_MAP: Record<string, Role> = {
@@ -13,7 +14,17 @@ const ROLE_MAP: Record<string, Role> = {
   Business: "business",
   Board: "board",
   "Technical / Admin": "technical",
+  Participant: "participant",
 };
+
+function toProfile(data: any): UserProfile {
+  return {
+    email: data.email,
+    fullName: data.full_name || data.email,
+    role: ROLE_MAP[data.role] ?? "compliance",
+    participantId: data.participant_id ?? null,
+  };
+}
 
 interface AuthContextType {
   user: UserProfile | null;
@@ -31,13 +42,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   React.useEffect(() => {
     if (!getToken() || loaded) return;
     apiFetch("/auth/me")
-      .then((data) =>
-        setUser({
-          email: data.email,
-          fullName: data.full_name || data.email,
-          role: ROLE_MAP[data.role] ?? "compliance",
-        }),
-      )
+      .then((data) => setUser(toProfile(data)))
       .catch(() => persistToken(null))
       .finally(() => setLoaded(true));
   }, [loaded]);
@@ -56,11 +61,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { access_token } = await res.json();
     persistToken(access_token);
     const me = await apiFetch("/auth/me");
-    setUser({
-      email: me.email,
-      fullName: me.full_name || me.email,
-      role: ROLE_MAP[me.role] ?? "compliance",
-    });
+    setUser(toProfile(me));
   };
 
   const logout = () => {

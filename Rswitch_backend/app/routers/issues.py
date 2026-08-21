@@ -3,6 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
+from app.core.permissions import require_staff, scope_participant_id
 from app.core.security import get_current_user
 from app.db import get_session
 from app.models.enums import IssueSeverity, IssueStatus
@@ -18,11 +19,12 @@ def list_issues(
     severity: Optional[IssueSeverity] = None,
     status: Optional[IssueStatus] = None,
     session: Session = Depends(get_session),
-    _: User = Depends(get_current_user),
+    scope: Optional[int] = Depends(scope_participant_id),
 ):
     query = select(Issue)
-    if participant_id is not None:
-        query = query.where(Issue.participant_id == participant_id)
+    effective_participant_id = scope if scope is not None else participant_id
+    if effective_participant_id is not None:
+        query = query.where(Issue.participant_id == effective_participant_id)
     if severity is not None:
         query = query.where(Issue.severity == severity)
     if status is not None:
@@ -37,7 +39,7 @@ def my_issues(session: Session = Depends(get_session), current_user: User = Depe
 
 
 @router.post("", response_model=Issue)
-def create_issue(issue: Issue, session: Session = Depends(get_session), _: User = Depends(get_current_user)):
+def create_issue(issue: Issue, session: Session = Depends(get_session), _: User = Depends(require_staff)):
     session.add(issue)
     session.commit()
     session.refresh(issue)
@@ -46,7 +48,7 @@ def create_issue(issue: Issue, session: Session = Depends(get_session), _: User 
 
 @router.patch("/{issue_id}", response_model=Issue)
 def update_issue(
-    issue_id: int, updates: dict, session: Session = Depends(get_session), _: User = Depends(get_current_user)
+    issue_id: int, updates: dict, session: Session = Depends(get_session), _: User = Depends(require_staff)
 ):
     issue = session.get(Issue, issue_id)
     if not issue:

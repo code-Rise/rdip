@@ -19,3 +19,8 @@ class Submission(SQLModel, table=True):
     result: SubmissionResult
     error_count: int = 0
     errors: list = Field(default_factory=list, sa_column=Column(JSON))
+    # Populated only for passed submissions — row_count and the sum of any
+    # numeric columns (e.g. {"amount": 48213.5}), used for board-level
+    # volume trends. Never fabricated: derived from the actual parsed file.
+    row_count: int = 0
+    numeric_totals: dict = Field(default_factory=dict, sa_column=Column(JSON))

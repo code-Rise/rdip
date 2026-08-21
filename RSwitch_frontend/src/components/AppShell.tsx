@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   LayoutGrid,
@@ -20,11 +20,12 @@ import { cn } from "@/lib/utils";
 
 const PERIOD_LABEL = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
-function useOverview() {
+function useOverview(enabled: boolean) {
   return useQuery({
     queryKey: ["reports", "overview"],
     queryFn: () => apiGet("/reports/overview"),
     refetchInterval: 60_000,
+    enabled,
   });
 }
 
@@ -66,19 +67,31 @@ const NAV: {
     count: (o) => o?.open_issues_total,
   },
   { to: "/settings", label: "Configuration", moduleKey: "settings", icon: SlidersHorizontal },
+  { to: "/participant", label: "My reporting", moduleKey: "myPortal", icon: Building2 },
 ];
 
 export function AppShell({ crumb, children }: { crumb: string; children: React.ReactNode }) {
   const { role, setRole, roleLabel } = useRole();
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
-  const { data: overview } = useOverview();
+  const location = useLocation();
+  const isParticipantAccount = user?.role === "participant";
+  const effectiveRole = isParticipantAccount ? "participant" : role;
+  const { data: overview } = useOverview(!isParticipantAccount);
 
   React.useEffect(() => {
     if (!isAuthenticated && !localStorage.getItem("rdip_token")) {
       navigate({ to: "/login" });
+      return;
     }
-  }, [isAuthenticated]);
+    // A participant login shouldn't even be able to reach a staff-only
+    // route by typing the URL — every list/detail endpoint is scoped
+    // server-side too, but there's no reason to let them land on a screen
+    // that will just 403.
+    if (isParticipantAccount && location.pathname !== "/participant") {
+      navigate({ to: "/participant" });
+    }
+  }, [isAuthenticated, isParticipantAccount, location.pathname]);
 
   const initials = (user?.fullName || "RD")
     .split(" ")
@@ -100,7 +113,7 @@ export function AppShell({ crumb, children }: { crumb: string; children: React.R
           </div>
         </div>
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-3">
-          {NAV.filter((item) => visible(role, item.moduleKey)).map((item) => (
+          {NAV.filter((item) => visible(effectiveRole, item.moduleKey)).map((item) => (
             <NavButton key={item.to} {...item} count={item.count?.(overview)} />
           ))}
         </nav>
@@ -115,36 +128,46 @@ export function AppShell({ crumb, children }: { crumb: string; children: React.R
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <div className="flex h-14 flex-none items-center justify-between gap-4 border-b border-border px-6">
           <div className="flex min-w-0 items-center gap-2 text-ink-muted">
-            <Link to="/" className="hover:text-black">
+            <Link to={isParticipantAccount ? "/participant" : "/"} className="hover:text-black">
               RDIP
             </Link>
             <span>/</span>
             <span className="truncate font-medium text-black">{crumb}</span>
           </div>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-52 items-center gap-2 rounded border border-border px-2.5 text-ink-muted">
-              <Search size={14} />
-              <span className="text-[15px]">Search participants</span>
-            </div>
-            <select
-              value={roleLabel}
-              onChange={(e) => {
-                const found = ROLES.find((r) => r.label === e.target.value);
-                if (found) setRole(found.id as Role);
-              }}
-              className="h-8 rounded border border-border bg-white px-2 cursor-pointer"
-            >
-              {ROLES.map((r) => (
-                <option key={r.id}>{r.label}</option>
-              ))}
-            </select>
-            <button
-              onClick={() => navigate({ to: "/issues", search: { mine: "1" } as any })}
-              className="relative grid h-8 w-8 place-items-center rounded border border-border bg-white"
-              aria-label="My issues"
-            >
-              <Bell size={15} />
-            </button>
+            {!isParticipantAccount && (
+              <div className="flex h-8 w-52 items-center gap-2 rounded border border-border px-2.5 text-ink-muted">
+                <Search size={14} />
+                <span className="text-[15px]">Search participants</span>
+              </div>
+            )}
+            {isParticipantAccount ? (
+              <span className="rounded border border-border bg-white px-2.5 py-1.5 text-[13px] text-ink-muted">
+                Participant
+              </span>
+            ) : (
+              <>
+                <select
+                  value={roleLabel}
+                  onChange={(e) => {
+                    const found = ROLES.find((r) => r.label === e.target.value);
+                    if (found) setRole(found.id as Role);
+                  }}
+                  className="h-8 rounded border border-border bg-white px-2 cursor-pointer"
+                >
+                  {ROLES.map((r) => (
+                    <option key={r.id}>{r.label}</option>
+                  ))}
+                </select>
+                <button
+                  onClick={() => navigate({ to: "/issues", search: { mine: "1" } as any })}
+                  className="relative grid h-8 w-8 place-items-center rounded border border-border bg-white"
+                  aria-label="My issues"
+                >
+                  <Bell size={15} />
+                </button>
+              </>
+            )}
             <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-brand-soft text-[13px] font-semibold text-brand">
               {initials}
             </span>

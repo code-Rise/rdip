@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell, PrimaryButton, SecondaryButton } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Modal, Field, inputClass } from "@/components/Modal";
+import { useAuth } from "@/context/AuthContext";
 import { apiGet, apiPatch, apiPost, apiUpload } from "@/lib/api";
 
 export const Route = createFileRoute("/participant")({
@@ -14,9 +15,13 @@ const TABS = ["Overview", "Submissions", "Documents", "Issues"] as const;
 
 function ParticipantProfile() {
   const { id } = useSearch({ strict: false }) as { id?: string };
+  const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const participantId = Number(id);
+  const isParticipantAccount = user?.role === "participant";
+  // A participant login can only ever be looking at their own record —
+  // ignore whatever id is in the URL and use the one from their login.
+  const participantId = isParticipantAccount ? user!.participantId! : Number(id);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
   const [statusDialog, setStatusDialog] = useState(false);
   const [issueDialog, setIssueDialog] = useState(false);
@@ -60,12 +65,14 @@ function ParticipantProfile() {
   return (
     <AppShell crumb={participant.name}>
       <header className="px-14 pb-5 pt-9">
-        <button
-          onClick={() => navigate({ to: "/participants" })}
-          className="mb-3.5 flex items-center gap-1.5 text-ink-muted hover:text-black"
-        >
-          ← All participants
-        </button>
+        {!isParticipantAccount && (
+          <button
+            onClick={() => navigate({ to: "/participants" })}
+            className="mb-3.5 flex items-center gap-1.5 text-ink-muted hover:text-black"
+          >
+            ← All participants
+          </button>
+        )}
         <div className="flex items-start justify-between gap-6">
           <div>
             <div className="flex items-center gap-3">
@@ -77,17 +84,19 @@ function ParticipantProfile() {
               {participant.is_active ? "Active" : "Inactive"}
             </p>
           </div>
-          <div className="flex gap-2">
-            <SecondaryButton onClick={() => setStatusDialog(true)}>Set status</SecondaryButton>
-            <SecondaryButton onClick={() => setIssueDialog(true)}>New issue</SecondaryButton>
-            <PrimaryButton
-              onClick={() =>
-                navigate({ to: "/upload", search: { participant: String(participantId) } as any })
-              }
-            >
-              Upload file
-            </PrimaryButton>
-          </div>
+          {!isParticipantAccount && (
+            <div className="flex gap-2">
+              <SecondaryButton onClick={() => setStatusDialog(true)}>Set status</SecondaryButton>
+              <SecondaryButton onClick={() => setIssueDialog(true)}>New issue</SecondaryButton>
+              <PrimaryButton
+                onClick={() =>
+                  navigate({ to: "/upload", search: { participant: String(participantId) } as any })
+                }
+              >
+                Upload file
+              </PrimaryButton>
+            </div>
+          )}
         </div>
         <div className="mt-5 flex gap-1">
           {TABS.map((t) => (
@@ -179,7 +188,9 @@ function ParticipantProfile() {
               Status is derived from the expiry date. Only{" "}
               <strong className="font-medium text-black">Missing</strong> is set by hand.
             </p>
-            <PrimaryButton onClick={() => setDocDialog(true)}>Upload document</PrimaryButton>
+            {!isParticipantAccount && (
+              <PrimaryButton onClick={() => setDocDialog(true)}>Upload document</PrimaryButton>
+            )}
           </div>
           <table className="w-full border-t border-border">
             <thead>
@@ -214,7 +225,9 @@ function ParticipantProfile() {
         <div>
           <div className="flex items-center justify-between px-14 pb-3.5 pt-6">
             <p className="text-[15px] text-ink-muted">Issues raised against this participant.</p>
-            <PrimaryButton onClick={() => setIssueDialog(true)}>New issue</PrimaryButton>
+            {!isParticipantAccount && (
+              <PrimaryButton onClick={() => setIssueDialog(true)}>New issue</PrimaryButton>
+            )}
           </div>
           <table className="w-full border-t border-border">
             <thead>

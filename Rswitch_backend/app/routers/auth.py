@@ -19,4 +19,9 @@ def login(form: OAuth2PasswordRequestForm = Depends(), session: Session = Depend
 
 @router.get("/me")
 def me(current_user: User = Depends(get_current_user)):
-    return {"email": current_user.email, "full_name": current_user.full_name, "role": current_user.role}
+    return {
+        "email": current_user.email,
+        "full_name": current_user.full_name,
+        "role": current_user.role,
+        "participant_id": current_user.participant_id,
+    }

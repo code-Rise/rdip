@@ -44,3 +44,4 @@ class UserRole(str, Enum):
     business = "Business"
     board = "Board"
     technical = "Technical / Admin"
+    participant = "Participant"

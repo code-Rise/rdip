@@ -4,7 +4,7 @@ from typing import Optional
 from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlmodel import Session, select
 
-from app.core.security import get_current_user
+from app.core.permissions import require_staff, scope_participant_id
 from app.db import get_session
 from app.models.enums import IntegrationSource, IntegrationStatus
 from app.models.integration import Integration
@@ -19,13 +19,16 @@ def list_integrations(
     status: Optional[IntegrationStatus] = None,
     participant_code: Optional[str] = None,
     session: Session = Depends(get_session),
-    _: User = Depends(get_current_user),
+    scope: Optional[int] = Depends(scope_participant_id),
 ):
     query = select(Integration, Participant).where(Integration.participant_id == Participant.id)
-    if status is not None:
-        query = query.where(Integration.status == status)
-    if participant_code is not None:
-        query = query.where(Participant.code == participant_code)
+    if scope is not None:
+        query = query.where(Integration.participant_id == scope)
+    else:
+        if status is not None:
+            query = query.where(Integration.status == status)
+        if participant_code is not None:
+            query = query.where(Participant.code == participant_code)
     rows = session.exec(query).all()
     return [
         {
@@ -49,7 +52,7 @@ def set_status(
     status: IntegrationStatus = Body(...),
     note: str = Body(...),
     session: Session = Depends(get_session),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     if not note.strip():
         raise HTTPException(status_code=422, detail="A note is required when changing integration status")

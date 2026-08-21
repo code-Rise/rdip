@@ -32,3 +32,29 @@ in `docker-compose.yml` if that's not a concern in your environment.
 
 A default admin user is seeded on first backend startup:
 `admin@rswitch.rw` / `changeme123`.
+
+## Access model
+
+Two tiers, enforced server-side (not just hidden in the UI):
+
+- **Staff** (Compliance / Business / Board / Technical) see the whole
+  network. Which staff screens look detailed vs. high-level is a frontend
+  choice tied to the role switcher in the header — Board gets the trend
+  dashboard, everyone else gets the detail tables. There's no backend
+  distinction between staff sub-roles yet.
+- **Participant** logins are hard-scoped to exactly one participant —
+  every endpoint filters to that participant's id server-side regardless
+  of what the client asks for, and the frontend shows only their own
+  submissions, documents, and issues (read-only; uploads and status
+  changes stay staff-only, matching the original "participant or staff on
+  their behalf" ingestion model).
+
+## Demo data
+
+`docker exec <backend-container> python -m app.seed_demo` seeds 5
+participants with 6 months of real, validated submission history (run
+through the actual ingestion pipeline, not fabricated numbers), varied
+document/integration/issue states, and login accounts for every role:
+
+- `admin@rswitch.rw`, `board@rswitch.rw`, `compliance@rswitch.rw` (staff, password `changeme123`)
+- `ops@kvu.rw`, `ops@aks.rw`, `ops@mob.rw`, `ops@nym.rw`, `ops@rus.rw` (participant logins, password `changeme123`)

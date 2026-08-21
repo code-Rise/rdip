@@ -4,6 +4,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlmodel import Session, select
 
+from app.core.permissions import require_own_participant, require_staff, scope_participant_id
 from app.core.security import get_current_user
 from app.db import get_session
 from app.models.document import ComplianceDocument, RequiredDocumentType
@@ -22,7 +23,7 @@ def list_document_types(session: Session = Depends(get_session), _: User = Depen
 
 @router.post("/types", response_model=RequiredDocumentType)
 def add_document_type(
-    doc_type: RequiredDocumentType, session: Session = Depends(get_session), _: User = Depends(get_current_user)
+    doc_type: RequiredDocumentType, session: Session = Depends(get_session), _: User = Depends(require_staff)
 ):
     session.add(doc_type)
     session.commit()
@@ -38,7 +39,7 @@ async def upload_document(
     notes: str = Form(""),
     file: UploadFile = File(...),
     session: Session = Depends(get_session),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_staff),
 ):
     data = await file.read()
     storage_key = f"documents/{participant_id}/{uuid4()}-{file.filename}"
@@ -60,8 +61,11 @@ async def upload_document(
 
 @router.get("/participant/{participant_id}")
 def documents_for_participant(
-    participant_id: int, session: Session = Depends(get_session), _: User = Depends(get_current_user)
+    participant_id: int,
+    session: Session = Depends(get_session),
+    scope: Optional[int] = Depends(scope_participant_id),
 ):
+    require_own_participant(participant_id, scope)
     doc_types = session.exec(select(RequiredDocumentType)).all()
     docs = session.exec(
         select(ComplianceDocument).where(ComplianceDocument.participant_id == participant_id)
@@ -77,7 +81,7 @@ def documents_for_participant(
 
 
 @router.get("/roster")
-def roster_document_status(session: Session = Depends(get_session), _: User = Depends(get_current_user)):
+def roster_document_status(session: Session = Depends(get_session), _: User = Depends(require_staff)):
     """Expiring, expired and missing documents across the whole roster."""
     participants = session.exec(select(Participant)).all()
     doc_types = session.exec(select(RequiredDocumentType)).all()

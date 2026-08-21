@@ -3,6 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
+from app.core.permissions import require_own_participant, require_staff, scope_participant_id
 from app.core.security import get_current_user
 from app.db import get_session
 from app.models.integration import Integration
@@ -16,7 +17,7 @@ router = APIRouter(prefix="/participants", tags=["participants"])
 def list_participants(
     is_active: Optional[bool] = None,
     session: Session = Depends(get_session),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_staff),
 ):
     query = select(Participant)
     if is_active is not None:
@@ -26,7 +27,7 @@ def list_participants(
 
 @router.post("", response_model=Participant)
 def create_participant(
-    participant: Participant, session: Session = Depends(get_session), _: User = Depends(get_current_user)
+    participant: Participant, session: Session = Depends(get_session), _: User = Depends(require_staff)
 ):
     session.add(participant)
     session.commit()
@@ -38,10 +39,22 @@ def create_participant(
     return participant
 
 
+@router.get("/me", response_model=Participant)
+def my_participant(
+    session: Session = Depends(get_session), current_user: User = Depends(get_current_user)
+):
+    if current_user.participant_id is None:
+        raise HTTPException(status_code=404, detail="This account isn't linked to a participant")
+    return session.get(Participant, current_user.participant_id)
+
+
 @router.get("/{participant_id}", response_model=Participant)
 def get_participant(
-    participant_id: int, session: Session = Depends(get_session), _: User = Depends(get_current_user)
+    participant_id: int,
+    session: Session = Depends(get_session),
+    scope: Optional[int] = Depends(scope_participant_id),
 ):
+    require_own_participant(participant_id, scope)
     participant = session.get(Participant, participant_id)
     if not participant:
         raise HTTPException(status_code=404, detail="Participant not found")
@@ -53,7 +66,7 @@ def update_participant(
     participant_id: int,
     updates: dict,
     session: Session = Depends(get_session),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_staff),
 ):
     participant = session.get(Participant, participant_id)
     if not participant:

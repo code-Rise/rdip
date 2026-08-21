@@ -5,14 +5,14 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlmodel import Session, select
 
-from app.core.security import get_current_user
+from app.core.permissions import require_staff, scope_participant_id
 from app.db import get_session
 from app.models.enums import SubmissionResult
 from app.models.integration import Integration
 from app.models.submission import Submission
 from app.models.template import IngestionTemplate, TemplateColumn
 from app.models.user import User
-from app.services.ingestion import UnsupportedFormat, read_rows, validate_rows
+from app.services.ingestion import UnsupportedFormat, read_rows, summarize_rows, validate_rows
 from app.storage import put_file
 
 router = APIRouter(prefix="/submissions", tags=["submissions"])
@@ -22,11 +22,12 @@ router = APIRouter(prefix="/submissions", tags=["submissions"])
 def list_submissions(
     participant_id: Optional[int] = None,
     session: Session = Depends(get_session),
-    _: User = Depends(get_current_user),
+    scope: Optional[int] = Depends(scope_participant_id),
 ):
     query = select(Submission).order_by(Submission.uploaded_at.desc())
-    if participant_id is not None:
-        query = query.where(Submission.participant_id == participant_id)
+    effective_participant_id = scope if scope is not None else participant_id
+    if effective_participant_id is not None:
+        query = query.where(Submission.participant_id == effective_participant_id)
     return session.exec(query).all()
 
 
@@ -36,7 +37,7 @@ async def upload_submission(
     period: str = Form(...),
     file: UploadFile = File(...),
     session: Session = Depends(get_session),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     template = session.exec(
         select(IngestionTemplate)
@@ -57,6 +58,7 @@ async def upload_submission(
 
     errors = validate_rows(rows, columns)
     result = SubmissionResult.failed if errors else SubmissionResult.passed
+    row_count, numeric_totals = summarize_rows(rows, columns) if not errors else (0, {})
 
     storage_key = f"submissions/{participant_id}/{uuid4()}-{file.filename}"
     put_file(storage_key, data, file.content_type or "application/octet-stream")
@@ -71,6 +73,8 @@ async def upload_submission(
         result=result,
         error_count=len(errors),
         errors=errors,
+        row_count=row_count,
+        numeric_totals=numeric_totals,
     )
     session.add(submission)
 

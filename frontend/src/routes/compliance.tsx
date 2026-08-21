@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { AppShell, PageHeader, SecondaryButton } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ExportDialog } from "@/components/ExportDialog";
+import { Pagination, TableShell } from "@/components/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 import { apiGet } from "@/lib/api";
 
 export const Route = createFileRoute("/compliance")({
@@ -15,6 +17,7 @@ const FILTERS = ["All", "Expiring Soon", "Expired", "Missing"];
 function ComplianceRoute() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
   const [exporting, setExporting] = useState(false);
   const { data: rows } = useQuery({
     queryKey: ["documents", "roster"],
@@ -26,7 +29,14 @@ function ComplianceRoute() {
   });
   const byId = new Map<number, any>((participants ?? []).map((p: any) => [p.id, p]));
 
-  const filtered = (rows ?? []).filter((d: any) => filter === "All" || d.status === filter);
+  const filtered = (rows ?? []).filter((d: any) => {
+    if (filter !== "All" && d.status !== filter) return false;
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    const name = (byId.get(d.participant_id)?.name ?? "").toLowerCase();
+    return name.includes(q) || d.doc_type.toLowerCase().includes(q);
+  });
+  const { page, setPage, totalPages, pageItems, total, pageSize, start } = usePagination(filtered, 10);
 
   return (
     <AppShell crumb="Compliance documents">
@@ -38,6 +48,12 @@ function ComplianceRoute() {
         }
       />
       <div className="flex flex-wrap items-center gap-2 px-14 pb-5">
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search participant or document type…"
+          className="h-9 w-64 rounded border border-[#EBEBEB] bg-white px-2.5 text-sm"
+        />
         {FILTERS.map((f) => (
           <button
             key={f}
@@ -53,6 +69,7 @@ function ComplianceRoute() {
         ))}
       </div>
       <hr className="border-border" />
+      <TableShell>
       <table className="w-full bg-white">
         <thead>
           <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
@@ -63,7 +80,7 @@ function ComplianceRoute() {
           </tr>
         </thead>
         <tbody>
-          {filtered.map((d: any, i: number) => (
+          {pageItems.map((d: any, i: number) => (
             <tr
               key={i}
               onClick={() =>
@@ -83,7 +100,7 @@ function ComplianceRoute() {
               </td>
             </tr>
           ))}
-          {filtered.length === 0 && (
+          {total === 0 && (
             <tr>
               <td colSpan={4} className="px-14 py-6 text-ink-muted">
                 Nothing here — the roster is complete for this filter.
@@ -92,6 +109,16 @@ function ComplianceRoute() {
           )}
         </tbody>
       </table>
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        total={total}
+        pageSize={pageSize}
+        start={start}
+        onPrev={() => setPage((p) => p - 1)}
+        onNext={() => setPage((p) => p + 1)}
+      />
+      </TableShell>
 
       {exporting && (
         <ExportDialog onClose={() => setExporting(false)} defaultReport="compliance_status" />

@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell, PageHeader, PrimaryButton, SecondaryButton } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Modal, Field, inputClass } from "@/components/Modal";
+import { Pagination, TableShell } from "@/components/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 import { apiGet, apiPatch } from "@/lib/api";
 
 export const Route = createFileRoute("/integrations")({
@@ -42,6 +44,7 @@ function IntegrationsRoute() {
       return false;
     return true;
   });
+  const { page, setPage, totalPages, pageItems, total, pageSize, start } = usePagination(filtered, 10);
 
   return (
     <AppShell crumb="Integrations monitor">
@@ -78,6 +81,7 @@ function IntegrationsRoute() {
         A schedule check runs automatically and flags a participant when their expected submission
         doesn't arrive on time. This is a schedule comparison, not anomaly detection.
       </div>
+      <TableShell>
       <table className="w-full bg-white">
         <thead>
           <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
@@ -90,7 +94,7 @@ function IntegrationsRoute() {
           </tr>
         </thead>
         <tbody>
-          {filtered.map((r: any) => (
+          {pageItems.map((r: any) => (
             <tr key={r.id} className="border-b border-border-soft hover:bg-hover">
               <td className="px-14 py-3.5">
                 <button
@@ -121,8 +125,25 @@ function IntegrationsRoute() {
               </td>
             </tr>
           ))}
+          {total === 0 && (
+            <tr>
+              <td colSpan={6} className="px-14 py-6 text-ink-muted">
+                No integrations match this filter.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        total={total}
+        pageSize={pageSize}
+        start={start}
+        onPrev={() => setPage((p) => p - 1)}
+        onNext={() => setPage((p) => p + 1)}
+      />
+      </TableShell>
 
       {statusTarget && (
         <SetStatusDialog

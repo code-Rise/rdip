@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell, PageHeader, PrimaryButton } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Modal, Field, inputClass } from "@/components/Modal";
+import { Pagination, TableShell } from "@/components/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 import { useAuth } from "@/context/AuthContext";
 import { apiGet, apiPatch, apiPost } from "@/lib/api";
 
@@ -19,6 +21,9 @@ function IssuesRoute() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [creating, setCreating] = useState(false);
+  const [text, setText] = useState("");
+  const [severityFilter, setSeverityFilter] = useState(search.severity ?? "All");
+  const [statusFilter, setStatusFilter] = useState("All");
 
   const { data: allIssues } = useQuery({ queryKey: ["issues"], queryFn: () => apiGet("/issues") });
   const { data: participants } = useQuery({
@@ -30,9 +35,16 @@ function IssuesRoute() {
   const mine = search.mine === "1";
   const rows = (allIssues ?? []).filter((i: any) => {
     if (mine && i.assignee !== (user?.fullName ?? "")) return false;
-    if (search.severity && i.severity !== search.severity) return false;
+    if (severityFilter !== "All" && i.severity !== severityFilter) return false;
+    if (statusFilter !== "All" && i.status !== statusFilter) return false;
+    const q = text.trim().toLowerCase();
+    if (q) {
+      const participantName = (byId.get(i.participant_id)?.name ?? "").toLowerCase();
+      if (!i.description.toLowerCase().includes(q) && !participantName.includes(q)) return false;
+    }
     return true;
   });
+  const { page, setPage, totalPages, pageItems, total, pageSize, start } = usePagination(rows, 10);
 
   const updateStatus = useMutation({
     mutationFn: ({ id, status }: { id: number; status: string }) =>
@@ -51,7 +63,36 @@ function IssuesRoute() {
         }
         actions={<PrimaryButton onClick={() => setCreating(true)}>New issue</PrimaryButton>}
       />
+      <div className="flex flex-wrap items-center gap-2 px-14 pb-5">
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Search description or participant…"
+          className="h-9 w-64 rounded border border-[#EBEBEB] bg-white px-2.5 text-sm"
+        />
+        <select
+          value={severityFilter}
+          onChange={(e) => setSeverityFilter(e.target.value)}
+          className="h-9 rounded border border-[#EBEBEB] bg-white px-2 cursor-pointer"
+        >
+          <option value="All">All severities</option>
+          {SEVERITIES.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="h-9 rounded border border-[#EBEBEB] bg-white px-2 cursor-pointer"
+        >
+          <option value="All">All statuses</option>
+          {STATUSES.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+      </div>
       <hr className="border-border" />
+      <TableShell>
       <table className="w-full bg-white">
         <thead>
           <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
@@ -64,7 +105,7 @@ function IssuesRoute() {
           </tr>
         </thead>
         <tbody>
-          {rows.map((i: any) => (
+          {pageItems.map((i: any) => (
             <tr key={i.id} className="border-b border-border-soft hover:bg-hover">
               <td className="px-14 py-3.5">{i.description}</td>
               <td className="px-3 py-3.5 text-ink-muted">
@@ -88,7 +129,7 @@ function IssuesRoute() {
               </td>
             </tr>
           ))}
-          {rows.length === 0 && (
+          {total === 0 && (
             <tr>
               <td colSpan={6} className="px-14 py-6 text-ink-muted">
                 {mine ? "Nothing assigned to you." : "No issues match this filter."}
@@ -97,6 +138,16 @@ function IssuesRoute() {
           )}
         </tbody>
       </table>
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        total={total}
+        pageSize={pageSize}
+        start={start}
+        onPrev={() => setPage((p) => p - 1)}
+        onNext={() => setPage((p) => p + 1)}
+      />
+      </TableShell>
 
       {creating && (
         <CreateIssueDialog

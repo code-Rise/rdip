@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell, PrimaryButton, SecondaryButton } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Modal, Field, inputClass } from "@/components/Modal";
+import { Pagination, TableShell } from "@/components/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 import { useAuth } from "@/context/AuthContext";
 import { apiGet, apiPatch, apiPost, apiUpload, downloadDocument, downloadSubmission } from "@/lib/api";
 
@@ -28,6 +30,7 @@ function ParticipantProfile() {
   const [statusDialog, setStatusDialog] = useState(false);
   const [issueDialog, setIssueDialog] = useState(false);
   const [docDialog, setDocDialog] = useState(false);
+  const [submissionResultFilter, setSubmissionResultFilter] = useState("All");
 
   const { data: participant } = useQuery({
     queryKey: ["participant", participantId],
@@ -55,6 +58,18 @@ function ParticipantProfile() {
   });
 
   const integration = (integrations ?? []).find((r: any) => r.participant_id === participantId);
+  const filteredSubmissions = (submissions ?? []).filter(
+    (s: any) => submissionResultFilter === "All" || s.result === submissionResultFilter,
+  );
+  const {
+    page: subPage,
+    setPage: setSubPage,
+    totalPages: subTotalPages,
+    pageItems: subPageItems,
+    total: subTotal,
+    pageSize: subPageSize,
+    start: subStart,
+  } = usePagination(filteredSubmissions, 10);
 
   if (!participant) {
     return (
@@ -155,48 +170,76 @@ function ParticipantProfile() {
       )}
 
       {tab === "Submissions" && (
-        <table className="w-full border-t border-border">
-          <thead>
-            <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
-              <th className="px-14 py-2.5 text-left font-medium">Report</th>
-              <th className="px-3 py-2.5 text-left font-medium">Submitted</th>
-              <th className="px-3 py-2.5 text-left font-medium">Uploaded by</th>
-              <th className="px-3 py-2.5 text-left font-medium">Result</th>
-              <th className="px-14 py-2.5 text-right font-medium">Errors</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(submissions ?? []).map((s: any) => (
-              <tr key={s.id} className="border-b border-border-soft hover:bg-hover">
-                <td className="px-14 py-3.5">
-                  <button
-                    onClick={() => downloadSubmission(s.id, s.filename)}
-                    className="font-medium text-brand hover:underline"
-                  >
-                    {s.period}
-                  </button>
-                </td>
-                <td className="px-3 py-3.5 text-ink-muted">
-                  {new Date(s.uploaded_at).toLocaleString()}
-                </td>
-                <td className="px-3 py-3.5 text-ink-muted">{s.uploaded_by}</td>
-                <td className="px-3 py-3.5">
-                  <StatusBadge value={s.result} />
-                </td>
-                <td className="px-14 py-3.5 text-right font-mono text-xs text-ink-muted">
-                  {s.error_count}
-                </td>
-              </tr>
+        <>
+          <div className="flex flex-wrap items-center gap-2 border-t border-border px-14 py-3.5">
+            {["All", "Passed", "Failed"].map((f) => (
+              <button
+                key={f}
+                onClick={() => setSubmissionResultFilter(f)}
+                className={`h-[30px] rounded-full px-3 text-[15px] ${
+                  submissionResultFilter === f
+                    ? "bg-brand text-white"
+                    : "border border-border bg-white hover:bg-hover-strong"
+                }`}
+              >
+                {f}
+              </button>
             ))}
-            {(submissions ?? []).length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-14 py-6 text-ink-muted">
-                  Nothing submitted yet.
-                </td>
+          </div>
+          <TableShell>
+          <table className="w-full border-t border-border">
+            <thead>
+              <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
+                <th className="px-14 py-2.5 text-left font-medium">Report</th>
+                <th className="px-3 py-2.5 text-left font-medium">Submitted</th>
+                <th className="px-3 py-2.5 text-left font-medium">Uploaded by</th>
+                <th className="px-3 py-2.5 text-left font-medium">Result</th>
+                <th className="px-14 py-2.5 text-right font-medium">Errors</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {subPageItems.map((s: any) => (
+                <tr key={s.id} className="border-b border-border-soft hover:bg-hover">
+                  <td className="px-14 py-3.5">
+                    <button
+                      onClick={() => downloadSubmission(s.id, s.filename)}
+                      className="font-medium text-brand hover:underline"
+                    >
+                      {s.period}
+                    </button>
+                  </td>
+                  <td className="px-3 py-3.5 text-ink-muted">
+                    {new Date(s.uploaded_at).toLocaleString()}
+                  </td>
+                  <td className="px-3 py-3.5 text-ink-muted">{s.uploaded_by}</td>
+                  <td className="px-3 py-3.5">
+                    <StatusBadge value={s.result} />
+                  </td>
+                  <td className="px-14 py-3.5 text-right font-mono text-xs text-ink-muted">
+                    {s.error_count}
+                  </td>
+                </tr>
+              ))}
+              {subTotal === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-14 py-6 text-ink-muted">
+                    Nothing submitted yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+          <Pagination
+            page={subPage}
+            totalPages={subTotalPages}
+            total={subTotal}
+            pageSize={subPageSize}
+            start={subStart}
+            onPrev={() => setSubPage((p) => p - 1)}
+            onNext={() => setSubPage((p) => p + 1)}
+          />
+          </TableShell>
+        </>
       )}
 
       {tab === "Documents" && (

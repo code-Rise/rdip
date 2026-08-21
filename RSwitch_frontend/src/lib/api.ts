@@ -35,13 +35,12 @@ export const apiPatch = (path: string, body: unknown) =>
 export const apiUpload = (path: string, form: FormData) =>
   apiFetch(path, { method: "POST", body: form });
 
-export async function downloadReport(params: Record<string, string>, filename: string) {
+async function downloadBlob(path: string, filename: string) {
   const token = getToken();
   const headers = new Headers();
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  const query = new URLSearchParams(params);
-  const res = await fetch(`${BASE_URL}/reports/export?${query.toString()}`, { headers });
-  if (!res.ok) throw new Error("Export failed");
+  const res = await fetch(`${BASE_URL}${path}`, { headers });
+  if (!res.ok) throw new Error("Download failed");
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -50,3 +49,14 @@ export async function downloadReport(params: Record<string, string>, filename: s
   link.click();
   URL.revokeObjectURL(url);
 }
+
+export async function downloadReport(params: Record<string, string>, filename: string) {
+  const query = new URLSearchParams(params);
+  await downloadBlob(`/reports/export?${query.toString()}`, filename);
+}
+
+export const downloadSubmission = (id: number, filename: string) =>
+  downloadBlob(`/submissions/${id}/download`, filename);
+
+export const downloadDocument = (id: number, filename: string) =>
+  downloadBlob(`/documents/${id}/download`, filename);

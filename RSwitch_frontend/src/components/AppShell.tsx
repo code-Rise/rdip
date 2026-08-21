@@ -168,13 +168,57 @@ export function AppShell({ crumb, children }: { crumb: string; children: React.R
                 </button>
               </>
             )}
-            <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-brand-soft text-[13px] font-semibold text-brand">
-              {initials}
-            </span>
+            <UserMenu initials={initials} />
           </div>
         </div>
         <div className="flex-1 overflow-y-auto">{children}</div>
       </main>
+    </div>
+  );
+}
+
+function UserMenu({ initials }: { initials: string }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, [open]);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="grid h-[30px] w-[30px] place-items-center rounded-full bg-brand-soft text-[13px] font-semibold text-brand"
+        aria-label="Account menu"
+      >
+        {initials}
+      </button>
+      {open && (
+        <div className="absolute right-0 top-[38px] z-40 w-56 rounded-lg border border-border bg-white py-1.5 shadow-sm">
+          <div className="border-b border-border-soft px-3.5 py-2.5">
+            <div className="truncate font-medium">{user?.fullName}</div>
+            <div className="truncate text-[13px] text-ink-muted">{user?.email}</div>
+          </div>
+          <button
+            onClick={() => {
+              setOpen(false);
+              logout();
+              navigate({ to: "/login" });
+            }}
+            className="flex w-full items-center px-3.5 py-2.5 text-left text-[15px] hover:bg-hover"
+          >
+            Log out
+          </button>
+        </div>
+      )}
     </div>
   );
 }

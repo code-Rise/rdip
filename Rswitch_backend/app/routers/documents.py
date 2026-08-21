@@ -2,6 +2,7 @@ from typing import Optional
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
 from sqlmodel import Session, select
 
 from app.core.permissions import require_own_participant, require_staff, scope_participant_id
@@ -11,7 +12,7 @@ from app.models.document import ComplianceDocument, RequiredDocumentType
 from app.models.participant import Participant
 from app.models.user import User
 from app.services.compliance import document_status
-from app.storage import put_file
+from app.storage import get_file, put_file
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -57,6 +58,24 @@ async def upload_document(
     session.commit()
     session.refresh(doc)
     return {**doc.model_dump(), "status": document_status(doc)}
+
+
+@router.get("/{document_id}/download")
+def download_document(
+    document_id: int,
+    session: Session = Depends(get_session),
+    scope: Optional[int] = Depends(scope_participant_id),
+):
+    doc = session.get(ComplianceDocument, document_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+    require_own_participant(doc.participant_id, scope)
+    data = get_file(doc.storage_key)
+    return StreamingResponse(
+        iter([data]),
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="{doc.filename}"'},
+    )
 
 
 @router.get("/participant/{participant_id}")

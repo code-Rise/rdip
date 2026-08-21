@@ -3,9 +3,10 @@ from typing import Optional
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
 from sqlmodel import Session, select
 
-from app.core.permissions import require_staff, scope_participant_id
+from app.core.permissions import require_own_participant, require_staff, scope_participant_id
 from app.db import get_session
 from app.models.enums import SubmissionResult
 from app.models.integration import Integration
@@ -13,7 +14,7 @@ from app.models.submission import Submission
 from app.models.template import IngestionTemplate, TemplateColumn
 from app.models.user import User
 from app.services.ingestion import UnsupportedFormat, read_rows, summarize_rows, validate_rows
-from app.storage import put_file
+from app.storage import get_file, put_file
 
 router = APIRouter(prefix="/submissions", tags=["submissions"])
 
@@ -29,6 +30,26 @@ def list_submissions(
     if effective_participant_id is not None:
         query = query.where(Submission.participant_id == effective_participant_id)
     return session.exec(query).all()
+
+
+@router.get("/{submission_id}/download")
+def download_submission(
+    submission_id: int,
+    session: Session = Depends(get_session),
+    scope: Optional[int] = Depends(scope_participant_id),
+):
+    """Streams the exact file that was ingested, straight from MinIO — the
+    same object the validation pipeline read at upload time."""
+    submission = session.get(Submission, submission_id)
+    if not submission:
+        raise HTTPException(status_code=404, detail="Submission not found")
+    require_own_participant(submission.participant_id, scope)
+    data = get_file(submission.storage_key)
+    return StreamingResponse(
+        iter([data]),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{submission.filename}"'},
+    )
 
 
 @router.post("/upload", response_model=Submission)

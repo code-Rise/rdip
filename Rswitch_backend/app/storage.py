@@ -1,8 +1,6 @@
 import io
-from datetime import timedelta
 
 from minio import Minio
-from minio.error import S3Error
 
 from app.config import settings
 
@@ -36,12 +34,3 @@ def get_file(object_key: str) -> bytes:
     finally:
         response.close()
         response.release_conn()
-
-
-def presigned_url(object_key: str, expires_minutes: int = 15) -> str | None:
-    try:
-        return _client.presigned_get_object(
-            settings.minio_bucket, object_key, expires=timedelta(minutes=expires_minutes)
-        )
-    except S3Error:
-        return None

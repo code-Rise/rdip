@@ -5,7 +5,7 @@ import { AppShell, PrimaryButton, SecondaryButton } from "@/components/AppShell"
 import { StatusBadge } from "@/components/StatusBadge";
 import { Modal, Field, inputClass } from "@/components/Modal";
 import { useAuth } from "@/context/AuthContext";
-import { apiGet, apiPatch, apiPost, apiUpload } from "@/lib/api";
+import { apiGet, apiPatch, apiPost, apiUpload, downloadDocument, downloadSubmission } from "@/lib/api";
 
 export const Route = createFileRoute("/participant")({
   component: ParticipantProfile,
@@ -164,7 +164,14 @@ function ParticipantProfile() {
             {(submissions ?? []).map((s: any) => (
               <tr key={s.id} className="border-b border-border-soft hover:bg-hover">
                 <td className="px-14 py-3.5">{s.period}</td>
-                <td className="px-3 py-3.5 font-mono text-xs">{s.filename}</td>
+                <td className="px-3 py-3.5">
+                  <button
+                    onClick={() => downloadSubmission(s.id, s.filename)}
+                    className="font-mono text-xs text-brand hover:underline"
+                  >
+                    {s.filename}
+                  </button>
+                </td>
                 <td className="px-3 py-3.5 text-ink-muted">
                   {new Date(s.uploaded_at).toLocaleString()}
                 </td>
@@ -205,8 +212,17 @@ function ParticipantProfile() {
               {(docs ?? []).map((row: any) => (
                 <tr key={row.doc_type.id} className="border-b border-border-soft hover:bg-hover">
                   <td className="px-14 py-3.5 font-medium">{row.doc_type.name}</td>
-                  <td className="px-3 py-3.5 font-mono text-xs text-ink-muted">
-                    {row.document?.filename ?? "—"}
+                  <td className="px-3 py-3.5 font-mono text-xs">
+                    {row.document ? (
+                      <button
+                        onClick={() => downloadDocument(row.document.id, row.document.filename)}
+                        className="text-brand hover:underline"
+                      >
+                        {row.document.filename}
+                      </button>
+                    ) : (
+                      <span className="text-ink-muted">—</span>
+                    )}
                   </td>
                   <td className="px-3 py-3.5 text-ink-muted">
                     {row.document ? row.document.expiry_date ?? "No expiry" : "—"}

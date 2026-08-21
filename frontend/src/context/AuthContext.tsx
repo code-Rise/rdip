@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState } from "react";
 import { Role } from "@/lib/roles";
-import { apiFetch, setToken as persistToken, getToken } from "@/lib/api";
+import { apiFetch, login as apiLogin, setToken as persistToken, getToken } from "@/lib/api";
 
 export interface UserProfile {
   email: string;
@@ -29,6 +29,13 @@ function toProfile(data: any): UserProfile {
 interface AuthContextType {
   user: UserProfile | null;
   isAuthenticated: boolean;
+  // False until the initial /auth/me check (or lack of a token) has
+  // settled. A stale/expired token stays in localStorage until that
+  // check completes, so callers must wait for this before deciding
+  // whether to redirect to /login — otherwise a token that turns out to
+  // be invalid never triggers a re-check, and the app just hangs on a
+  // half-authenticated screen.
+  initialized: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
 }
@@ -37,29 +44,22 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [initialized, setInitialized] = useState(false);
 
   React.useEffect(() => {
-    if (!getToken() || loaded) return;
+    if (!getToken()) {
+      setInitialized(true);
+      return;
+    }
     apiFetch("/auth/me")
       .then((data) => setUser(toProfile(data)))
       .catch(() => persistToken(null))
-      .finally(() => setLoaded(true));
-  }, [loaded]);
+      .finally(() => setInitialized(true));
+  }, []);
 
   const login = async (email: string, password: string) => {
-    const form = new URLSearchParams({ username: email, password });
-    const res = await fetch(
-      `${import.meta.env.VITE_API_URL ?? "http://localhost:8000"}/auth/token`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: form,
-      },
-    );
-    if (!res.ok) throw new Error("Incorrect email or password");
-    const { access_token } = await res.json();
-    persistToken(access_token);
+    const accessToken = await apiLogin(email, password);
+    persistToken(accessToken);
     const me = await apiFetch("/auth/me");
     setUser(toProfile(me));
   };
@@ -70,7 +70,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, initialized, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -4,8 +4,8 @@ A monorepo replacing RSwitch's email-based transaction reporting with
 structured, validated uploads, plus integration monitoring, a compliance
 document repository, and issue tracking.
 
-- `Rswitch_backend/` — FastAPI + SQLModel + PostgreSQL + MinIO
-- `RSwitch_frontend/` — React + TanStack Router/Query, no component/chart library
+- `backend/` — FastAPI + SQLModel + PostgreSQL + MinIO
+- `frontend/` — React + TanStack Router/Query, no component/chart library
 - `UI/RDIP Prototype.dc.html` — the design and information-architecture reference both apps are built against
 
 ## Scope
@@ -19,6 +19,7 @@ separate, smaller coordination project, not a module here.
 ## Quickstart
 
 ```bash
+cp .env.example .env   # optional — sane defaults work without this
 docker compose up
 ```
 
@@ -26,9 +27,16 @@ docker compose up
 - Backend API docs: http://localhost:8010/docs
 - MinIO console: http://localhost:9003
 
-Ports are non-default (5183/8010/9002-9003) to avoid clashing with other
-projects' containers already running on this machine — change them freely
-in `docker-compose.yml` if that's not a concern in your environment.
+Every port, credential, and origin `docker-compose.yml` uses comes from
+`.env` (see `.env.example` for the full list and what each one does) —
+nothing is hardcoded in the compose file itself. Ports default to
+non-standard values (5183/8010/9002-9003) to avoid clashing with other
+projects' containers that might already be running on this machine;
+override any of them in `.env` instead of editing `docker-compose.yml`.
+
+`CORS_ORIGINS` (backend) and `VITE_API_URL` (frontend) must stay in sync
+with `FRONTEND_PORT`/`BACKEND_PORT` respectively if you change those —
+see the comments in `.env.example`.
 
 A default admin user is seeded on first backend startup:
 `admin@rswitch.rw` / `changeme123`. Run the demo seed below for the full

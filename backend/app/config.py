@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     minio_secure: bool = False
     minio_bucket: str = "rdip"
 
+    # Comma-separated list of origins allowed to call the API.
+    cors_origins: str = "http://localhost:5183"
+
     class Config:
         env_file = ".env"
 

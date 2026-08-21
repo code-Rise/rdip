@@ -35,6 +35,18 @@ export const apiPatch = (path: string, body: unknown) =>
 export const apiUpload = (path: string, form: FormData) =>
   apiFetch(path, { method: "POST", body: form });
 
+export async function login(email: string, password: string): Promise<string> {
+  const form = new URLSearchParams({ username: email, password });
+  const res = await fetch(`${BASE_URL}/auth/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: form,
+  });
+  if (!res.ok) throw new Error("Incorrect email or password");
+  const { access_token } = await res.json();
+  return access_token;
+}
+
 async function downloadBlob(path: string, filename: string) {
   const token = getToken();
   const headers = new Headers();

@@ -73,7 +73,7 @@ const NAV: {
 
 export function AppShell({ crumb, children }: { crumb: string; children: React.ReactNode }) {
   const { role, setRole, roleLabel } = useRole();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, initialized } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const isParticipantAccount = user?.role === "participant";
@@ -81,7 +81,12 @@ export function AppShell({ crumb, children }: { crumb: string; children: React.R
   const { data: overview } = useOverview(!isParticipantAccount);
 
   React.useEffect(() => {
-    if (!isAuthenticated && !localStorage.getItem("rdip_token")) {
+    // Wait for the initial /auth/me check to settle — a stale or expired
+    // token sits in localStorage until that resolves, so deciding whether
+    // to redirect before then would either bounce a still-valid session
+    // or (worse) never re-run once the check finishes and invalidates it.
+    if (!initialized) return;
+    if (!isAuthenticated) {
       navigate({ to: "/login" });
       return;
     }
@@ -94,7 +99,7 @@ export function AppShell({ crumb, children }: { crumb: string; children: React.R
     if (isParticipantAccount && !allowedForParticipant) {
       navigate({ to: "/participant" });
     }
-  }, [isAuthenticated, isParticipantAccount, location.pathname]);
+  }, [initialized, isAuthenticated, isParticipantAccount, location.pathname]);
 
   const initials = (user?.fullName || "RD")
     .split(" ")

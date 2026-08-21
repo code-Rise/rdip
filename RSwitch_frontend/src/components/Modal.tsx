@@ -22,7 +22,7 @@ export function Modal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h3 className="text-[15px] font-semibold">{title}</h3>
+          <h3 className="text-[17px] font-semibold">{title}</h3>
           <button onClick={onClose} className="text-ink-muted hover:text-black" aria-label="Close">
             ✕
           </button>
@@ -36,7 +36,7 @@ export function Modal({
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="mb-4 block">
-      <span className="mb-1.5 block text-[13px] text-ink-muted">{label}</span>
+      <span className="mb-1.5 block text-[15px] text-ink-muted">{label}</span>
       {children}
     </label>
   );

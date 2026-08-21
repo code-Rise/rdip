@@ -83,11 +83,11 @@ function OverviewRoute() {
         <section className="border-r border-border">
           <div className="flex items-center justify-between px-8 pb-3.5 pt-6">
             <h2 className="text-lg font-semibold">Needs attention</h2>
-            <span className="text-[13px] text-ink-muted">{attention.length} items</span>
+            <span className="text-[15px] text-ink-muted">{attention.length} items</span>
           </div>
           <table className="w-full border-t border-border">
             <thead>
-              <tr className="border-b border-border text-[10px] uppercase tracking-wide text-ink-muted">
+              <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
                 <th className="px-8 py-2 text-left font-medium">Participant</th>
                 <th className="px-3 py-2 text-left font-medium">Item</th>
                 <th className="px-3 py-2 text-left font-medium">Detail</th>

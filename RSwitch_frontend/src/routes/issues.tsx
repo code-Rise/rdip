@@ -54,7 +54,7 @@ function IssuesRoute() {
       <hr className="border-border" />
       <table className="w-full bg-white">
         <thead>
-          <tr className="border-b border-border text-[10px] uppercase tracking-wide text-ink-muted">
+          <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
             <th className="px-14 py-2.5 text-left font-medium">Issue</th>
             <th className="px-3 py-2.5 text-left font-medium">Participant</th>
             <th className="px-3 py-2.5 text-left font-medium">Severity</th>

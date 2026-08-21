@@ -25,7 +25,7 @@ function SettingsRoute() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`h-8 rounded px-3 text-[13px] ${tab === t ? "bg-[#EBEBEB] font-medium" : "text-ink-muted hover:bg-hover"}`}
+            className={`h-8 rounded px-3 text-[15px] ${tab === t ? "bg-[#EBEBEB] font-medium" : "text-ink-muted hover:bg-hover"}`}
           >
             {t}
           </button>
@@ -67,7 +67,7 @@ function TemplatesPanel() {
   return (
     <div className="grid grid-cols-[260px_1fr] gap-8 px-14 py-8">
       <div className="overflow-hidden rounded-lg border border-border bg-white">
-        <div className="flex items-center justify-between border-b border-border px-4 py-3 text-[10px] uppercase tracking-wide text-ink-muted">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3 text-[12px] uppercase tracking-wide text-ink-muted">
           FSP templates
           <button onClick={() => setCreating(true)} className="text-black underline">
             New
@@ -82,7 +82,7 @@ function TemplatesPanel() {
             }`}
           >
             <span className="font-medium">{t.name}</span>
-            <span className="text-[11px] text-ink-muted">
+            <span className="text-[13px] text-ink-muted">
               v{t.version} · {byId.get(t.participant_id)?.name ?? t.participant_id}
             </span>
           </button>
@@ -93,8 +93,8 @@ function TemplatesPanel() {
         <div className="overflow-hidden rounded-lg border border-border bg-white">
           <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
             <div>
-              <h3 className="text-[15px] font-semibold">{active.name}</h3>
-              <p className="text-[13px] text-ink-muted">
+              <h3 className="text-[17px] font-semibold">{active.name}</h3>
+              <p className="text-[15px] text-ink-muted">
                 v{active.version} · applies to {byId.get(active.participant_id)?.name}
               </p>
             </div>
@@ -113,7 +113,7 @@ function TemplatesPanel() {
           </div>
           <table className="w-full">
             <thead>
-              <tr className="border-b border-border text-[10px] uppercase tracking-wide text-ink-muted">
+              <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
                 <th className="px-6 py-2 text-left font-medium">Column</th>
                 <th className="px-3 py-2 text-left font-medium">Type</th>
                 <th className="px-3 py-2 text-left font-medium">Rule</th>
@@ -254,7 +254,7 @@ function AddColumnDialog({
       <Field label="Rule (optional, e.g. regex:^[0-9]+$)">
         <input className={inputClass} value={rule} onChange={(e) => setRule(e.target.value)} />
       </Field>
-      <label className="mb-4 flex items-center gap-2 text-[13px]">
+      <label className="mb-4 flex items-center gap-2 text-[15px]">
         <input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} />
         Required
       </label>
@@ -282,8 +282,8 @@ function DocTypesPanel() {
       <div className="overflow-hidden rounded-lg border border-border bg-white">
         <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
           <div>
-            <h3 className="text-[15px] font-semibold">Required document types</h3>
-            <p className="text-[13px] text-ink-muted">
+            <h3 className="text-[17px] font-semibold">Required document types</h3>
+            <p className="text-[15px] text-ink-muted">
               A required type with no upload shows as Missing on the participant.
             </p>
           </div>
@@ -293,7 +293,7 @@ function DocTypesPanel() {
         </div>
         <table className="w-full">
           <thead>
-            <tr className="border-b border-border text-[10px] uppercase tracking-wide text-ink-muted">
+            <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
               <th className="px-6 py-2 text-left font-medium">Type</th>
               <th className="px-6 py-2 text-left font-medium">Renewal</th>
             </tr>

@@ -12,7 +12,7 @@ function NotFoundComponent() {
         <p className="mt-2 text-sm text-ink-muted">That route isn't part of RDIP.</p>
         <Link
           to="/"
-          className="mt-6 inline-flex items-center justify-center rounded-md bg-black px-4 py-2 text-sm font-medium text-white"
+          className="mt-6 inline-flex items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"
         >
           Back to overview
         </Link>
@@ -35,7 +35,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             router.invalidate();
             reset();
           }}
-          className="mt-6 rounded-md bg-black px-4 py-2 text-sm font-medium text-white"
+          className="mt-6 rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"
         >
           Try again
         </button>

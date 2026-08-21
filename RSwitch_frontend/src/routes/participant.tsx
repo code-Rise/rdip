@@ -69,10 +69,10 @@ function ParticipantProfile() {
         <div className="flex items-start justify-between gap-6">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-[34px]">{participant.name}</h1>
+              <h1 className="text-[36px]">{participant.name}</h1>
               {integration && <StatusBadge value={integration.status} />}
             </div>
-            <p className="mt-1.5 text-[13px] text-ink-muted">
+            <p className="mt-1.5 text-[15px] text-ink-muted">
               {participant.code} · {participant.type} ·{" "}
               {participant.is_active ? "Active" : "Inactive"}
             </p>
@@ -94,7 +94,7 @@ function ParticipantProfile() {
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`h-8 rounded px-3 text-[13px] ${tab === t ? "bg-[#EBEBEB] font-medium" : "text-ink-muted hover:bg-hover"}`}
+              className={`h-8 rounded px-3 text-[15px] ${tab === t ? "bg-[#EBEBEB] font-medium" : "text-ink-muted hover:bg-hover"}`}
             >
               {t}
             </button>
@@ -107,10 +107,10 @@ function ParticipantProfile() {
         <div className="grid grid-cols-2 gap-6 px-14 py-8">
           <div className="rounded-lg border border-border bg-white p-6">
             <h3 className="font-semibold">Integration</h3>
-            <p className="mb-4 mt-0.5 text-[13px] text-ink-muted">
+            <p className="mb-4 mt-0.5 text-[15px] text-ink-muted">
               Set manually or by schedule check. Not derived from the participant record.
             </p>
-            <dl className="grid grid-cols-[140px_1fr] gap-y-3 text-[13px]">
+            <dl className="grid grid-cols-[140px_1fr] gap-y-3 text-[15px]">
               <dt className="text-ink-muted">Status</dt>
               <dd>{integration ? <StatusBadge value={integration.status} /> : "—"}</dd>
               <dt className="text-ink-muted">Last updated</dt>
@@ -123,8 +123,8 @@ function ParticipantProfile() {
           </div>
           <div className="rounded-lg border border-border bg-white p-6">
             <h3 className="font-semibold">Snapshot</h3>
-            <p className="mb-4 mt-0.5 text-[13px] text-ink-muted">Current period</p>
-            <dl className="grid grid-cols-[140px_1fr] gap-y-3 text-[13px]">
+            <p className="mb-4 mt-0.5 text-[15px] text-ink-muted">Current period</p>
+            <dl className="grid grid-cols-[140px_1fr] gap-y-3 text-[15px]">
               <dt className="text-ink-muted">Submissions</dt>
               <dd>{submissions?.length ?? 0} on file</dd>
               <dt className="text-ink-muted">Documents</dt>
@@ -142,7 +142,7 @@ function ParticipantProfile() {
       {tab === "Submissions" && (
         <table className="w-full border-t border-border">
           <thead>
-            <tr className="border-b border-border text-[10px] uppercase tracking-wide text-ink-muted">
+            <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
               <th className="px-14 py-2.5 text-left font-medium">Period</th>
               <th className="px-3 py-2.5 text-left font-medium">File</th>
               <th className="px-3 py-2.5 text-left font-medium">Submitted</th>
@@ -175,7 +175,7 @@ function ParticipantProfile() {
       {tab === "Documents" && (
         <div>
           <div className="flex items-center justify-between px-14 pb-3.5 pt-6">
-            <p className="text-[13px] text-ink-muted">
+            <p className="text-[15px] text-ink-muted">
               Status is derived from the expiry date. Only{" "}
               <strong className="font-medium text-black">Missing</strong> is set by hand.
             </p>
@@ -183,7 +183,7 @@ function ParticipantProfile() {
           </div>
           <table className="w-full border-t border-border">
             <thead>
-              <tr className="border-b border-border text-[10px] uppercase tracking-wide text-ink-muted">
+              <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
                 <th className="px-14 py-2.5 text-left font-medium">Document type</th>
                 <th className="px-3 py-2.5 text-left font-medium">File</th>
                 <th className="px-3 py-2.5 text-left font-medium">Expires</th>
@@ -213,12 +213,12 @@ function ParticipantProfile() {
       {tab === "Issues" && (
         <div>
           <div className="flex items-center justify-between px-14 pb-3.5 pt-6">
-            <p className="text-[13px] text-ink-muted">Issues raised against this participant.</p>
+            <p className="text-[15px] text-ink-muted">Issues raised against this participant.</p>
             <PrimaryButton onClick={() => setIssueDialog(true)}>New issue</PrimaryButton>
           </div>
           <table className="w-full border-t border-border">
             <thead>
-              <tr className="border-b border-border text-[10px] uppercase tracking-wide text-ink-muted">
+              <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
                 <th className="px-14 py-2.5 text-left font-medium">Issue</th>
                 <th className="px-3 py-2.5 text-left font-medium">Severity</th>
                 <th className="px-3 py-2.5 text-left font-medium">Assignee</th>

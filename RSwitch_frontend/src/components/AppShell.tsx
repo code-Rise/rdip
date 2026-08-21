@@ -91,12 +91,12 @@ export function AppShell({ crumb, children }: { crumb: string; children: React.R
     <div className="flex h-screen min-h-[700px] overflow-hidden bg-paper text-sm text-black">
       <aside className="flex w-64 flex-none flex-col border-r border-border">
         <div className="flex h-14 flex-none items-center gap-2.5 border-b border-border px-5">
-          <div className="grid h-6 w-6 place-items-center border border-black text-[10px] font-bold">
+          <div className="grid h-7 w-7 place-items-center rounded bg-brand text-[13px] font-bold text-white">
             R
           </div>
           <div className="flex flex-col">
             <span className="font-semibold">RDIP</span>
-            <span className="text-[10px] uppercase tracking-wide text-ink-muted">RSwitch</span>
+            <span className="text-[12px] uppercase tracking-wide text-ink-muted">RSwitch</span>
           </div>
         </div>
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-3">
@@ -105,7 +105,7 @@ export function AppShell({ crumb, children }: { crumb: string; children: React.R
           ))}
         </nav>
         <div className="flex flex-col gap-1 border-t border-border px-5 py-3.5">
-          <span className="text-[10px] uppercase tracking-wide text-ink-muted">
+          <span className="text-[12px] uppercase tracking-wide text-ink-muted">
             Reporting period
           </span>
           <span className="font-medium">{PERIOD_LABEL}</span>
@@ -124,7 +124,7 @@ export function AppShell({ crumb, children }: { crumb: string; children: React.R
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-52 items-center gap-2 rounded border border-border px-2.5 text-ink-muted">
               <Search size={14} />
-              <span className="text-[13px]">Search participants</span>
+              <span className="text-[15px]">Search participants</span>
             </div>
             <select
               value={roleLabel}
@@ -145,7 +145,7 @@ export function AppShell({ crumb, children }: { crumb: string; children: React.R
             >
               <Bell size={15} />
             </button>
-            <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-[#EBEBEB] text-[11px] font-semibold">
+            <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-brand-soft text-[13px] font-semibold text-brand">
               {initials}
             </span>
           </div>
@@ -170,8 +170,8 @@ function NavButton({
   return (
     <Link
       to={to}
-      className="flex h-[34px] items-center justify-between gap-2 rounded px-2.5 text-[13px] text-ink-muted hover:bg-hover"
-      activeProps={{ className: "!bg-[#EBEBEB] !text-black font-medium" }}
+      className="flex h-[34px] items-center justify-between gap-2 rounded px-2.5 text-[15px] text-ink-muted hover:bg-hover"
+      activeProps={{ className: "!bg-brand-soft !text-brand font-medium" }}
       activeOptions={{ exact: to === "/" }}
     >
       <span className="flex items-center gap-2.5">
@@ -179,7 +179,7 @@ function NavButton({
         {label}
       </span>
       {count !== undefined && count > 0 && (
-        <span className="font-mono text-[11px] text-ink-muted">{count}</span>
+        <span className="font-mono text-[13px] text-ink-muted">{count}</span>
       )}
     </Link>
   );
@@ -197,7 +197,7 @@ export function PageHeader({
   return (
     <header className="flex items-end justify-between gap-6 px-14 pt-10 pb-6">
       <div>
-        <h1 className="text-[34px]">{title}</h1>
+        <h1 className="text-[36px]">{title}</h1>
         {description && <p className="mt-1 text-sm text-ink-muted">{description}</p>}
       </div>
       {actions && <div className="flex gap-2">{actions}</div>}
@@ -212,7 +212,7 @@ export function PrimaryButton({
   return (
     <button
       className={cn(
-        "flex h-9 items-center gap-2 rounded border border-black bg-black px-3.5 text-white hover:opacity-90 disabled:opacity-50",
+        "flex h-9 items-center gap-2 rounded border border-brand bg-brand px-3.5 text-white hover:bg-brand-dark hover:border-brand-dark disabled:opacity-50",
         className,
       )}
       {...props}

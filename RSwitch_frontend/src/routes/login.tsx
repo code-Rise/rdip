@@ -32,13 +32,13 @@ function LoginRoute() {
     <div className="flex min-h-screen items-center justify-center bg-paper">
       <form onSubmit={submit} className="w-80 rounded-lg border border-border bg-white p-8">
         <div className="mb-6 flex items-center gap-2.5">
-          <div className="grid h-6 w-6 place-items-center border border-black text-[10px] font-bold">
+          <div className="grid h-7 w-7 place-items-center rounded bg-brand text-[13px] font-bold text-white">
             R
           </div>
           <span className="font-semibold">RDIP</span>
         </div>
         <label className="mb-3.5 block">
-          <span className="mb-1.5 block text-[13px] text-ink-muted">Email</span>
+          <span className="mb-1.5 block text-[15px] text-ink-muted">Email</span>
           <input
             type="email"
             required
@@ -48,7 +48,7 @@ function LoginRoute() {
           />
         </label>
         <label className="mb-5 block">
-          <span className="mb-1.5 block text-[13px] text-ink-muted">Password</span>
+          <span className="mb-1.5 block text-[15px] text-ink-muted">Password</span>
           <input
             type="password"
             required
@@ -57,11 +57,11 @@ function LoginRoute() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        {error && <p className="mb-3.5 text-[13px] text-[#E5595E]">{error}</p>}
+        {error && <p className="mb-3.5 text-[15px] text-[#E5595E]">{error}</p>}
         <button
           type="submit"
           disabled={busy}
-          className="h-9 w-full rounded bg-black text-sm font-medium text-white disabled:opacity-50"
+          className="h-9 w-full rounded bg-brand text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-50"
         >
           {busy ? "Signing in…" : "Sign in"}
         </button>

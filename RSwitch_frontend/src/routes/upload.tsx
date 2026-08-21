@@ -80,7 +80,7 @@ function UploadRoute() {
           {!result && (
             <div className="rounded-lg border border-dashed border-[#C9C9C9] bg-white p-12 text-center">
               <h3 className="font-display text-2xl">Choose a file to validate</h3>
-              <p className="mb-5 mt-1.5 text-[13px] text-ink-muted">
+              <p className="mb-5 mt-1.5 text-[15px] text-ink-muted">
                 Only .csv and .xlsx are accepted. Validation runs before anything is stored.
               </p>
               <input
@@ -97,7 +97,7 @@ function UploadRoute() {
                 {mutation.isPending ? "Validating…" : "Validate and submit"}
               </PrimaryButton>
               {participantId && !template && (
-                <p className="mt-3 text-[13px] text-[#E5595E]">
+                <p className="mt-3 text-[15px] text-[#E5595E]">
                   No ingestion template configured for this participant yet.
                 </p>
               )}
@@ -107,7 +107,7 @@ function UploadRoute() {
           {result?.result === "Passed" && (
             <div className="rounded-lg border border-border bg-white p-6">
               <div className="font-medium">All rows passed. Nothing was rejected.</div>
-              <p className="mt-1 text-[13px] text-ink-muted">
+              <p className="mt-1 text-[15px] text-ink-muted">
                 The submission is recorded in this participant's history.
               </p>
               <SecondaryButton
@@ -127,21 +127,21 @@ function UploadRoute() {
                 <div className="font-medium text-[#E5595E]">
                   Validation failed. Nothing was ingested.
                 </div>
-                <p className="max-w-[62ch] text-[13px] text-ink-muted">
+                <p className="max-w-[62ch] text-[15px] text-ink-muted">
                   A file is accepted in full or rejected in full — no rows from this attempt were
                   written to the database.
                 </p>
               </div>
               <div className="mt-5 overflow-hidden rounded-lg border border-border">
                 <div className="flex items-center justify-between border-b border-border px-5 py-4">
-                  <h3 className="text-[15px] font-semibold">Error report</h3>
-                  <span className="text-[13px] text-ink-muted">
+                  <h3 className="text-[17px] font-semibold">Error report</h3>
+                  <span className="text-[15px] text-ink-muted">
                     {result.error_count} violations
                   </span>
                 </div>
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-border text-[10px] uppercase tracking-wide text-ink-muted">
+                    <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
                       <th className="w-16 px-5 py-2 text-left font-medium">Row</th>
                       <th className="px-3 py-2 text-left font-medium">Column</th>
                       <th className="px-5 py-2 text-left font-medium">Error</th>
@@ -168,7 +168,7 @@ function UploadRoute() {
         {template && (
           <aside className="rounded-lg border border-border bg-white p-5">
             <h3 className="text-sm font-semibold">Expected template</h3>
-            <p className="mb-4 mt-0.5 text-[13px] text-ink-muted">
+            <p className="mb-4 mt-0.5 text-[15px] text-ink-muted">
               {template.name} · v{template.version}
             </p>
             <div className="flex flex-col border-t border-border-soft">
@@ -178,7 +178,7 @@ function UploadRoute() {
                   className="flex items-baseline justify-between gap-3 border-b border-border-soft py-2"
                 >
                   <span className="font-mono text-xs">{c.name}</span>
-                  <span className="text-[11px] text-ink-muted">
+                  <span className="text-[13px] text-ink-muted">
                     {c.type}
                     {c.required ? "" : " · optional"}
                   </span>

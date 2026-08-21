@@ -54,9 +54,9 @@ function IntegrationsRoute() {
           <button
             key={f}
             onClick={() => setStatusFilter(f)}
-            className={`h-[30px] rounded-full px-3 text-[13px] ${
+            className={`h-[30px] rounded-full px-3 text-[15px] ${
               statusFilter === f
-                ? "bg-black text-white"
+                ? "bg-brand text-white"
                 : "border border-border bg-white hover:bg-hover-strong"
             }`}
           >
@@ -74,13 +74,13 @@ function IntegrationsRoute() {
         </select>
       </div>
       <hr className="border-border" />
-      <div className="flex items-center gap-3 border-b border-border bg-white px-14 py-3.5 text-[13px] text-ink-muted">
+      <div className="flex items-center gap-3 border-b border-border bg-white px-14 py-3.5 text-[15px] text-ink-muted">
         A schedule check runs automatically and flags a participant when their expected submission
         doesn't arrive on time. This is a schedule comparison, not anomaly detection.
       </div>
       <table className="w-full bg-white">
         <thead>
-          <tr className="border-b border-border text-[10px] uppercase tracking-wide text-ink-muted">
+          <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
             <th className="px-14 py-2.5 text-left font-medium">Participant</th>
             <th className="px-3 py-2.5 text-left font-medium">Status</th>
             <th className="px-3 py-2.5 text-left font-medium">Note</th>
@@ -104,14 +104,14 @@ function IntegrationsRoute() {
                 >
                   {r.participant_name}
                 </button>
-                <div className="font-mono text-[11px] text-ink-muted">{r.participant_code}</div>
+                <div className="font-mono text-[13px] text-ink-muted">{r.participant_code}</div>
               </td>
               <td className="px-3 py-3.5">
                 <StatusBadge value={r.status} />
               </td>
               <td className="max-w-[340px] px-3 py-3.5 text-ink-muted">{r.note}</td>
-              <td className="px-3 py-3.5 text-[13px] text-ink-muted">{r.source}</td>
-              <td className="px-3 py-3.5 text-[13px] text-ink-muted">
+              <td className="px-3 py-3.5 text-[15px] text-ink-muted">{r.source}</td>
+              <td className="px-3 py-3.5 text-[15px] text-ink-muted">
                 {new Date(r.updated_at).toLocaleString()}
               </td>
               <td className="px-14 py-3.5 text-right">

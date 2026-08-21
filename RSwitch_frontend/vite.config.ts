@@ -11,4 +11,13 @@ export default defineConfig({
     tailwindcss(),
     tsconfigPaths(),
   ],
+  server: {
+    // Docker Desktop on Windows doesn't propagate native fs change events
+    // into the container across a bind mount, so chokidar needs polling to
+    // see host-side edits at all.
+    watch: {
+      usePolling: true,
+      interval: 300,
+    },
+  },
 });

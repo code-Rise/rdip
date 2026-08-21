@@ -42,9 +42,9 @@ function ComplianceRoute() {
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`h-[30px] rounded-full px-3 text-[13px] ${
+            className={`h-[30px] rounded-full px-3 text-[15px] ${
               filter === f
-                ? "bg-black text-white"
+                ? "bg-brand text-white"
                 : "border border-border bg-white hover:bg-hover-strong"
             }`}
           >
@@ -55,7 +55,7 @@ function ComplianceRoute() {
       <hr className="border-border" />
       <table className="w-full bg-white">
         <thead>
-          <tr className="border-b border-border text-[10px] uppercase tracking-wide text-ink-muted">
+          <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
             <th className="px-14 py-2.5 text-left font-medium">Participant</th>
             <th className="px-3 py-2.5 text-left font-medium">Document type</th>
             <th className="px-3 py-2.5 text-left font-medium">Expires</th>

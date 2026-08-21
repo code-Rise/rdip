@@ -1,7 +1,0 @@
-from django.apps import AppConfig
-
-
-class AiSupportConfig(AppConfig):
-    default_auto_field = "django.db.models.BigAutoField"
-    name = "apps.ai_support"
-    label = "ai_support"

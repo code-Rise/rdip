@@ -1,0 +1,62 @@
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlmodel import Session, select
+
+from app.core.security import get_current_user
+from app.db import get_session
+from app.models.participant import Participant
+from app.models.user import User
+
+router = APIRouter(prefix="/participants", tags=["participants"])
+
+
+@router.get("", response_model=list[Participant])
+def list_participants(
+    is_active: Optional[bool] = None,
+    session: Session = Depends(get_session),
+    _: User = Depends(get_current_user),
+):
+    query = select(Participant)
+    if is_active is not None:
+        query = query.where(Participant.is_active == is_active)
+    return session.exec(query).all()
+
+
+@router.post("", response_model=Participant)
+def create_participant(
+    participant: Participant, session: Session = Depends(get_session), _: User = Depends(get_current_user)
+):
+    session.add(participant)
+    session.commit()
+    session.refresh(participant)
+    return participant
+
+
+@router.get("/{participant_id}", response_model=Participant)
+def get_participant(
+    participant_id: int, session: Session = Depends(get_session), _: User = Depends(get_current_user)
+):
+    participant = session.get(Participant, participant_id)
+    if not participant:
+        raise HTTPException(status_code=404, detail="Participant not found")
+    return participant
+
+
+@router.patch("/{participant_id}", response_model=Participant)
+def update_participant(
+    participant_id: int,
+    updates: dict,
+    session: Session = Depends(get_session),
+    _: User = Depends(get_current_user),
+):
+    participant = session.get(Participant, participant_id)
+    if not participant:
+        raise HTTPException(status_code=404, detail="Participant not found")
+    for key, value in updates.items():
+        if hasattr(participant, key):
+            setattr(participant, key, value)
+    session.add(participant)
+    session.commit()
+    session.refresh(participant)
+    return participant

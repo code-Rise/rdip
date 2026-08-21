@@ -119,7 +119,7 @@ function ParticipantProfile() {
             <p className="mb-4 mt-0.5 text-[15px] text-ink-muted">
               Set manually or by schedule check. Not derived from the participant record.
             </p>
-            <dl className="grid grid-cols-[140px_1fr] gap-y-3 text-[15px]">
+            <dl className="grid grid-cols-[160px_1fr] gap-y-3 gap-x-4 text-[15px]">
               <dt className="text-ink-muted">Status</dt>
               <dd>{integration ? <StatusBadge value={integration.status} /> : "—"}</dd>
               <dt className="text-ink-muted">Last updated</dt>
@@ -133,7 +133,7 @@ function ParticipantProfile() {
           <div className="rounded-lg border border-border bg-white p-6">
             <h3 className="font-semibold">Snapshot</h3>
             <p className="mb-4 mt-0.5 text-[15px] text-ink-muted">Current period</p>
-            <dl className="grid grid-cols-[140px_1fr] gap-y-3 text-[15px]">
+            <dl className="grid grid-cols-[160px_1fr] gap-y-3 gap-x-4 text-[15px]">
               <dt className="text-ink-muted">Submissions</dt>
               <dd>{submissions?.length ?? 0} on file</dd>
               <dt className="text-ink-muted">Documents</dt>

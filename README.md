@@ -31,7 +31,8 @@ projects' containers already running on this machine — change them freely
 in `docker-compose.yml` if that's not a concern in your environment.
 
 A default admin user is seeded on first backend startup:
-`admin@rswitch.rw` / `changeme123`.
+`admin@rswitch.rw` / `changeme123`. Run the demo seed below for the full
+set of accounts across every role.
 
 ## Access model
 
@@ -49,12 +50,28 @@ Two tiers, enforced server-side (not just hidden in the UI):
   changes stay staff-only, matching the original "participant or staff on
   their behalf" ingestion model).
 
-## Demo data
+## Demo data & login credentials
 
 `docker exec <backend-container> python -m app.seed_demo` seeds 5
 participants with 6 months of real, validated submission history (run
 through the actual ingestion pipeline, not fabricated numbers), varied
-document/integration/issue states, and login accounts for every role:
+document/integration/issue states, and one login per role below. Every
+password is `changeme123`.
 
-- `admin@rswitch.rw`, `board@rswitch.rw`, `compliance@rswitch.rw` (staff, password `changeme123`)
-- `ops@kvu.rw`, `ops@aks.rw`, `ops@mob.rw`, `ops@nym.rw`, `ops@rus.rw` (participant logins, password `changeme123`)
+| Email | Role | Sees |
+|---|---|---|
+| `admin@rswitch.rw` | Technical / Admin | Whole network — full access, seeded automatically even without running the demo script |
+| `board@rswitch.rw` | Board | Whole network — Overview shows the trend dashboard (select "Board" in the header role switcher) |
+| `compliance@rswitch.rw` | Compliance | Whole network — full per-participant detail |
+| `ops@kvu.rw` | Participant | Kivu Commercial Bank only |
+| `ops@aks.rw` | Participant | Akagera Savings & Credit only |
+| `ops@mob.rw` | Participant | MobiPesa Rwanda only |
+| `ops@nym.rw` | Participant | Nyanza Microfinance only |
+| `ops@rus.rw` | Participant | Rubavu Union SACCO only |
+
+The three staff logins are interchangeable for data access (the backend
+doesn't distinguish staff sub-roles yet) — the header role switcher only
+changes which *screens* they see, e.g. Board's trend dashboard vs.
+Compliance's detail tables. The five participant logins are the ones that
+matter for access control: each is hard-scoped server-side to just that
+one institution.

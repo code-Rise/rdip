@@ -1,0 +1,109 @@
+{
+  "id": "rdip-notifications",
+  "name": "RDIP Notifications (Django -> n8n -> Slack/Email)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "rdip-notifications",
+        "httpMethod": "POST",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "RDIP Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "rdip-notifications"
+    },
+    {
+      "parameters": {
+        "jsonData": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "id": "log-execution",
+      "name": "Log Execution",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#rdip-alerts",
+          "mode": "name"
+        },
+        "text": "=:rotating_light: *{{$json.body.event}}* — {{$json.body.participant || $json.body.message}}",
+        "otherOptions": {}
+      },
+      "id": "slack-notify",
+      "name": "Slack — Post Notification",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [680, 200],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "RDIP Slack"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "rdip-notifications@rswitch.rw",
+        "toEmail": "={{$json.body.assigned_owner_email || 'ops@rswitch.rw'}}",
+        "subject": "=RDIP: {{$json.body.event}}",
+        "text": "={{ JSON.stringify($json.body, null, 2) }}",
+        "options": {}
+      },
+      "id": "email-notify",
+      "name": "Email — Notify",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [680, 400],
+      "credentials": {
+        "smtp": {
+          "id": "REPLACE_WITH_SMTP_CREDENTIAL_ID",
+          "name": "RDIP SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"received\": true, \"event\": $json.body.event } }}"
+      },
+      "id": "respond",
+      "name": "Respond to Django",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "RDIP Webhook": {
+      "main": [[{ "node": "Log Execution", "type": "main", "index": 0 }]]
+    },
+    "Log Execution": {
+      "main": [
+        [
+          { "node": "Slack — Post Notification", "type": "main", "index": 0 },
+          { "node": "Email — Notify", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Slack — Post Notification": {
+      "main": [[{ "node": "Respond to Django", "type": "main", "index": 0 }]]
+    },
+    "Email — Notify": {
+      "main": [[{ "node": "Respond to Django", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  }
+}

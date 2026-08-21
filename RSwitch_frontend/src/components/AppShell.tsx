@@ -5,6 +5,7 @@ import {
   LayoutGrid,
   UploadCloud,
   Building2,
+  Inbox,
   Waves,
   FileText,
   CircleAlert,
@@ -44,6 +45,7 @@ const NAV: {
     icon: Building2,
     count: (o) => o?.participants_total,
   },
+  { to: "/submissions", label: "Submissions", moduleKey: "submissions", icon: Inbox },
   {
     to: "/integrations",
     label: "Integrations",

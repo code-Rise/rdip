@@ -6,11 +6,12 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlmodel import Session, select
 
-from app.core.permissions import require_own_participant, require_participant_upload, scope_participant_id
+from app.core.permissions import require_own_participant, require_participant_upload, require_staff, scope_participant_id
 from app.core.security import get_current_user
 from app.db import get_session
 from app.models.enums import SubmissionResult
 from app.models.integration import Integration
+from app.models.participant import Participant
 from app.models.submission import Submission
 from app.models.template import IngestionTemplate, TemplateColumn
 from app.models.user import User
@@ -31,6 +32,39 @@ def list_submissions(
     if effective_participant_id is not None:
         query = query.where(Submission.participant_id == effective_participant_id)
     return session.exec(query).all()
+
+
+@router.get("/roster")
+def submissions_roster(session: Session = Depends(get_session), _: User = Depends(require_staff)):
+    """One row per participant that has ever reported, with their most
+    recent submission — the 'who has reported' view. Full history for one
+    participant is GET /submissions?participant_id=."""
+    participants = session.exec(select(Participant)).all()
+    submissions = session.exec(select(Submission).order_by(Submission.uploaded_at.desc())).all()
+
+    latest_by_participant: dict[int, Submission] = {}
+    counts: dict[int, int] = {}
+    for submission in submissions:
+        counts[submission.participant_id] = counts.get(submission.participant_id, 0) + 1
+        if submission.participant_id not in latest_by_participant:
+            latest_by_participant[submission.participant_id] = submission
+
+    rows = []
+    for participant in participants:
+        latest = latest_by_participant.get(participant.id)
+        rows.append(
+            {
+                "participant_id": participant.id,
+                "participant_name": participant.name,
+                "participant_code": participant.code,
+                "submission_count": counts.get(participant.id, 0),
+                "last_period": latest.period if latest else None,
+                "last_uploaded_at": latest.uploaded_at if latest else None,
+                "last_result": latest.result if latest else None,
+            }
+        )
+    rows.sort(key=lambda r: r["last_uploaded_at"] or datetime.min, reverse=True)
+    return rows
 
 
 @router.get("/{submission_id}/download")
@@ -62,6 +96,16 @@ async def upload_submission(
     current_user: User = Depends(get_current_user),
 ):
     require_participant_upload(participant_id, current_user)
+    try:
+        period_start = datetime.strptime(period, "%Y-%m")
+    except ValueError:
+        raise HTTPException(status_code=422, detail="period must be in YYYY-MM form")
+    period_label = period_start.strftime("%B %Y")
+
+    participant = session.get(Participant, participant_id)
+    if not participant:
+        raise HTTPException(status_code=404, detail="Participant not found")
+
     template = session.exec(
         select(IngestionTemplate)
         .where(IngestionTemplate.participant_id == participant_id)
@@ -83,14 +127,20 @@ async def upload_submission(
     result = SubmissionResult.failed if errors else SubmissionResult.passed
     row_count, numeric_totals = summarize_rows(rows, columns) if not errors else (0, {})
 
-    storage_key = f"submissions/{participant_id}/{uuid4()}-{file.filename}"
+    # A submission's identity is the period it reports, not whatever the
+    # uploader happened to name their local file — construct the canonical
+    # name from participant code + period instead of trusting file.filename.
+    extension = file.filename.rsplit(".", 1)[-1].lower() if "." in file.filename else "csv"
+    canonical_filename = f"{participant.code}_{period_start.strftime('%Y%m')}.{extension}"
+
+    storage_key = f"submissions/{participant_id}/{uuid4()}-{canonical_filename}"
     put_file(storage_key, data, file.content_type or "application/octet-stream")
 
     submission = Submission(
         participant_id=participant_id,
         template_id=template.id,
-        period=period,
-        filename=file.filename,
+        period=period_label,
+        filename=canonical_filename,
         storage_key=storage_key,
         uploaded_by=current_user.full_name or current_user.email,
         result=result,

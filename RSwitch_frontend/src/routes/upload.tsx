@@ -9,7 +9,7 @@ export const Route = createFileRoute("/upload")({
   component: UploadRoute,
 });
 
-const PERIOD_LABEL = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
+const CURRENT_MONTH = new Date().toISOString().slice(0, 7); // YYYY-MM
 
 function UploadRoute() {
   const navigate = useNavigate();
@@ -29,6 +29,7 @@ function UploadRoute() {
   const [participantId, setParticipantId] = useState(
     isParticipantAccount ? String(user!.participantId) : search.participant ?? "",
   );
+  const [period, setPeriod] = useState(CURRENT_MONTH);
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<any | null>(null);
 
@@ -59,7 +60,7 @@ function UploadRoute() {
     mutationFn: () => {
       const form = new FormData();
       form.append("participant_id", participantId);
-      form.append("period", PERIOD_LABEL);
+      form.append("period", period);
       form.append("file", file!);
       return apiUpload("/submissions/upload", form);
     },
@@ -74,31 +75,46 @@ function UploadRoute() {
 
   return (
     <AppShell crumb="Submit transaction report">
-      <PageHeader title="Submit transaction report" description={`${PERIOD_LABEL} · CSV or XLSX`} />
+      <PageHeader title="Submit transaction report" description="CSV or XLSX" />
       <hr className="border-border" />
       <div className="grid grid-cols-[1fr_300px] gap-8 px-14 py-8">
         <div className="flex flex-col gap-5">
-          {isParticipantAccount ? (
-            <div className="h-9 w-64 rounded border border-border bg-white px-2 flex items-center font-medium">
-              {myParticipant?.name ?? "…"}
-            </div>
-          ) : (
-            <select
-              className="h-9 w-64 rounded border border-[#EBEBEB] bg-white px-2"
-              value={participantId}
-              onChange={(e) => {
-                setParticipantId(e.target.value);
-                setResult(null);
-              }}
-            >
-              <option value="">Select a participant</option>
-              {(participants ?? []).map((p: any) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          )}
+          <div className="flex gap-3">
+            {isParticipantAccount ? (
+              <div className="h-9 w-64 rounded border border-border bg-white px-2 flex items-center font-medium">
+                {myParticipant?.name ?? "…"}
+              </div>
+            ) : (
+              <select
+                className="h-9 w-64 rounded border border-[#EBEBEB] bg-white px-2"
+                value={participantId}
+                onChange={(e) => {
+                  setParticipantId(e.target.value);
+                  setResult(null);
+                }}
+              >
+                <option value="">Select a participant</option>
+                {(participants ?? []).map((p: any) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            <label className="flex items-center gap-2 text-[13px] text-ink-muted">
+              Reporting period
+              <input
+                type="month"
+                value={period}
+                max={CURRENT_MONTH}
+                onChange={(e) => {
+                  setPeriod(e.target.value);
+                  setResult(null);
+                }}
+                className="h-9 rounded border border-[#EBEBEB] bg-white px-2 text-black"
+              />
+            </label>
+          </div>
 
           {!result && (
             <div className="rounded-lg border border-dashed border-[#C9C9C9] bg-white p-12 text-center">
@@ -114,7 +130,7 @@ function UploadRoute() {
               />
               <PrimaryButton
                 className="mx-auto mt-5"
-                disabled={!file || !participantId || !template || mutation.isPending}
+                disabled={!file || !participantId || !period || !template || mutation.isPending}
                 onClick={() => mutation.mutate()}
               >
                 {mutation.isPending ? "Validating…" : "Validate and submit"}

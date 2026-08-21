@@ -14,7 +14,7 @@ export const Route = createFileRoute("/participant")({
 const TABS = ["Overview", "Submissions", "Documents", "Issues"] as const;
 
 function ParticipantProfile() {
-  const { id } = useSearch({ strict: false }) as { id?: string };
+  const { id, tab: tabParam } = useSearch({ strict: false }) as { id?: string; tab?: string };
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -22,7 +22,9 @@ function ParticipantProfile() {
   // A participant login can only ever be looking at their own record —
   // ignore whatever id is in the URL and use the one from their login.
   const participantId = isParticipantAccount ? user!.participantId! : Number(id);
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
+  const [tab, setTab] = useState<(typeof TABS)[number]>(
+    (TABS as readonly string[]).includes(tabParam ?? "") ? (tabParam as (typeof TABS)[number]) : "Overview",
+  );
   const [statusDialog, setStatusDialog] = useState(false);
   const [issueDialog, setIssueDialog] = useState(false);
   const [docDialog, setDocDialog] = useState(false);
@@ -156,8 +158,7 @@ function ParticipantProfile() {
         <table className="w-full border-t border-border">
           <thead>
             <tr className="border-b border-border text-[12px] uppercase tracking-wide text-ink-muted">
-              <th className="px-14 py-2.5 text-left font-medium">Period</th>
-              <th className="px-3 py-2.5 text-left font-medium">File</th>
+              <th className="px-14 py-2.5 text-left font-medium">Report</th>
               <th className="px-3 py-2.5 text-left font-medium">Submitted</th>
               <th className="px-3 py-2.5 text-left font-medium">Uploaded by</th>
               <th className="px-3 py-2.5 text-left font-medium">Result</th>
@@ -167,13 +168,12 @@ function ParticipantProfile() {
           <tbody>
             {(submissions ?? []).map((s: any) => (
               <tr key={s.id} className="border-b border-border-soft hover:bg-hover">
-                <td className="px-14 py-3.5">{s.period}</td>
-                <td className="px-3 py-3.5">
+                <td className="px-14 py-3.5">
                   <button
                     onClick={() => downloadSubmission(s.id, s.filename)}
-                    className="font-mono text-xs text-brand hover:underline"
+                    className="font-medium text-brand hover:underline"
                   >
-                    {s.filename}
+                    {s.period}
                   </button>
                 </td>
                 <td className="px-3 py-3.5 text-ink-muted">
@@ -188,6 +188,13 @@ function ParticipantProfile() {
                 </td>
               </tr>
             ))}
+            {(submissions ?? []).length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-14 py-6 text-ink-muted">
+                  Nothing submitted yet.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       )}

@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RDIP v1 — Reporting &amp; Ingestion Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #FCFCFC; color: #000; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  a { color: #000; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  input, select, textarea, button { font-family: inherit; font-size: inherit; color: inherit; }
+  ::placeholder { color: #8A8A8A; }
+  @keyframes dcfade { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</helmet>
+<div style="display: flex; height: 100vh; min-height: 700px; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; font-size: 14px; line-height: 1.45; background: #FCFCFC; color: #000;">
+
+  <aside style="width: 256px; flex: 0 0 256px; border-right: 1px solid #E4E4E4; background: #FCFCFC; display: flex; flex-direction: column;">
+    <div style="height: 56px; flex: 0 0 56px; border-bottom: 1px solid #E4E4E4; display: flex; align-items: center; gap: 10px; padding: 0 20px;">
+      <div style="width: 24px; height: 24px; border: 1px solid #000; display: grid; place-items: center; font-size: 10px; font-weight: 700; letter-spacing: -0.02em;">R</div>
+      <div style="display: flex; flex-direction: column;">
+        <span style="font-weight: 600; letter-spacing: -0.01em;">RDIP</span>
+        <span style="font-size: 10px; color: #525252; letter-spacing: 0.06em; text-transform: uppercase;">{{ orgName }}</span>
+      </div>
+    </div>
+    <nav style="flex: 1; overflow-y: auto; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px;">
+      <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="7">
+        <button onClick="{{ item.go }}" style="{{ item.style }}">
+          <span style="display: flex; align-items: center; gap: 10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{ item.icon }}"></path></svg>
+            {{ item.label }}
+          </span>
+          <span style="{{ item.countStyle }}">{{ item.count }}</span>
+        </button>
+      </sc-for>
+    </nav>
+    <div style="border-top: 1px solid #E4E4E4; padding: 14px 20px; display: flex; flex-direction: column; gap: 4px;">
+      <span style="font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: #525252;">Reporting period</span>
+      <span style="font-weight: 500;">{{ periodLabel }}</span>
+    </div>
+  </aside>
+
+  <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden;">
+    <div style="height: 56px; flex: 0 0 56px; border-bottom: 1px solid #E4E4E4; background: #FCFCFC; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; gap: 16px;">
+      <div style="display: flex; align-items: center; gap: 8px; color: #525252; min-width: 0;">
+        <button onClick="{{ goHome }}" style="border: 0; background: none; padding: 0; cursor: pointer; color: #525252;">RDIP</button>
+        <span>/</span>
+        <span style="color: #000; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ crumb }}</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff; color: #8A8A8A; width: 200px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <span style="font-size: 13px;">Search participants</span>
+          <span style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 11px;">⌘K</span>
+        </div>
+        <select value="{{ role }}" onChange="{{ setRole }}" style="height: 32px; padding: 0 8px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff; cursor: pointer;">
+          <option>Compliance</option>
+          <option>Business</option>
+          <option>Board</option>
+          <option>Technical / Admin</option>
+        </select>
+        <sc-if value="{{ showNotifications }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ goMyIssues }}" style="position: relative; width: 32px; height: 32px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff; display: grid; place-items: center; cursor: pointer;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+            <span style="position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #000; color: #fff; font-size: 9px; font-weight: 600; display: grid; place-items: center;">{{ notifCount }}</span>
+          </button>
+        </sc-if>
+        <span style="width: 30px; height: 30px; border-radius: 50%; background: #EBEBEB; display: grid; place-items: center; font-size: 11px; font-weight: 600;">{{ userInitials }}</span>
+      </div>
+    </div>
+
+    <div style="flex: 1; overflow-y: auto;">
+
+      <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+        <div>
+          <header style="padding: 40px 56px 26px;">
+            <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;">
+              <div>
+                <h1 style="font-family: 'Instrument Serif', serif; font-size: 34px; font-weight: 400; margin: 0 0 4px; letter-spacing: -0.01em;">Network overview</h1>
+                <p style="margin: 0; font-size: 14px; color: #525252;">State of the participant network for {{ periodLabel }}.</p>
+              </div>
+              <button onClick="{{ openExport }}" style="height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer; display: flex; align-items: center; gap: 8px;" style-hover="background: #F4F4F4;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg>
+                Export report
+              </button>
+            </div>
+          </header>
+          <hr style="border: 0; border-top: 1px solid #E4E4E4; margin: 0;">
+
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #E4E4E4;">
+            <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="6">
+              <div style="padding: 26px 32px; border-right: 1px solid #E4E4E4; background: #fff;">
+                <div style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #525252;">{{ k.label }}</div>
+                <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 10px;">
+                  <span style="font-family: 'Instrument Serif', serif; font-size: 40px; line-height: 1;">{{ k.value }}</span>
+                  <span style="font-size: 13px; color: #525252;">{{ k.of }}</span>
+                </div>
+                <div style="margin-top: 8px; font-size: 13px; color: #525252;">{{ k.note }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 0; align-items: start;">
+            <section style="border-right: 1px solid #E4E4E4;">
+              <div style="padding: 26px 32px 14px; display: flex; align-items: center; justify-content: space-between;">
+                <h2 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em;">Needs attention</h2>
+                <span style="font-size: 13px; color: #525252;">{{ attentionCount }} items</span>
+              </div>
+              <table style="width: 100%; border-collapse: collapse; background: #fff; border-top: 1px solid #E4E4E4;">
+                <thead>
+                  <tr style="border-bottom: 1px solid #E4E4E4;">
+                    <th style="text-align: left; padding: 9px 32px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Participant</th>
+                    <th style="text-align: left; padding: 9px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Item</th>
+                    <th style="text-align: left; padding: 9px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Detail</th>
+                    <th style="text-align: right; padding: 9px 32px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Age</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <sc-for list="{{ attention }}" as="a" hint-placeholder-count="6">
+                    <tr onClick="{{ a.go }}" style="border-bottom: 1px solid #F0F0F0; cursor: pointer;" style-hover="background: #FAFAFA;">
+                      <td style="padding: 12px 32px; font-weight: 500;">{{ a.participant }}</td>
+                      <td style="padding: 12px 12px; color: #525252;">{{ a.kind }}</td>
+                      <td style="padding: 12px 12px; color: #525252;">{{ a.detail }}</td>
+                      <td style="padding: 12px 32px; text-align: right; font-family: 'Geist Mono', monospace; font-size: 12px; color: #525252;">{{ a.age }}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </section>
+
+            <section>
+              <div style="padding: 26px 32px 14px;">
+                <h2 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em;">Open issues by severity</h2>
+              </div>
+              <div style="border-top: 1px solid #E4E4E4; background: #fff;">
+                <sc-for list="{{ severityCounts }}" as="s" hint-placeholder-count="4">
+                  <button onClick="{{ s.go }}" style="width: 100%; text-align: left; border: 0; border-bottom: 1px solid #F0F0F0; background: #fff; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;" style-hover="background: #FAFAFA;">
+                    <span style="display: flex; align-items: center; gap: 10px;">
+                      <span style="{{ s.dot }}"></span>
+                      {{ s.label }}
+                    </span>
+                    <span style="font-family: 'Geist Mono', monospace; font-size: 13px;">{{ s.count }}</span>
+                  </button>
+                </sc-for>
+              </div>
+              <div style="padding: 26px 32px 14px;">
+                <h2 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em;">Integration status</h2>
+              </div>
+              <div style="border-top: 1px solid #E4E4E4; background: #fff;">
+                <sc-for list="{{ statusCounts }}" as="s" hint-placeholder-count="4">
+                  <button onClick="{{ s.go }}" style="width: 100%; text-align: left; border: 0; border-bottom: 1px solid #F0F0F0; background: #fff; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;" style-hover="background: #FAFAFA;">
+                    <span style="display: flex; align-items: center; gap: 10px;">
+                      <span style="{{ s.dot }}"></span>
+                      {{ s.label }}
+                    </span>
+                    <span style="font-family: 'Geist Mono', monospace; font-size: 13px;">{{ s.count }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isParticipants }}">
+        <div>
+          <header style="padding: 40px 56px 26px;">
+            <h1 style="font-family: 'Instrument Serif', serif; font-size: 34px; font-weight: 400; margin: 0 0 4px;">Participants</h1>
+            <p style="margin: 0; font-size: 14px; color: #525252;">{{ participantCount }} institutions reporting into RDIP.</p>
+          </header>
+          <hr style="border: 0; border-top: 1px solid #E4E4E4; margin: 0;">
+          <table style="width: 100%; border-collapse: collapse; background: #fff;">
+            <thead>
+              <tr style="border-bottom: 1px solid #E4E4E4;">
+                <th style="text-align: left; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Participant</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Code</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Type</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Integration</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Last submission</th>
+                <th style="text-align: right; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Docs</th>
+                <th style="text-align: right; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Issues</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ participants }}" as="p" hint-placeholder-count="10">
+                <tr onClick="{{ p.go }}" style="border-bottom: 1px solid #F0F0F0; cursor: pointer;" style-hover="background: #FAFAFA;">
+                  <td style="padding: 13px 56px; font-weight: 500;">{{ p.name }}</td>
+                  <td style="padding: 13px 12px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #525252;">{{ p.code }}</td>
+                  <td style="padding: 13px 12px; color: #525252;">{{ p.type }}</td>
+                  <td style="padding: 13px 12px;"><span style="{{ p.badge }}">{{ p.status }}</span></td>
+                  <td style="padding: 13px 12px; color: #525252;">{{ p.lastSubmission }}</td>
+                  <td style="padding: 13px 12px; text-align: right; color: #525252;">{{ p.docSummary }}</td>
+                  <td style="padding: 13px 56px; text-align: right; font-family: 'Geist Mono', monospace; font-size: 12px;">{{ p.openIssues }}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isProfile }}">
+        <div>
+          <header style="padding: 36px 56px 22px;">
+            <button onClick="{{ backToList }}" style="border: 0; background: none; padding: 0; margin-bottom: 14px; color: #525252; cursor: pointer; display: flex; align-items: center; gap: 6px;" style-hover="color: #000;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+              All participants
+            </button>
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <h1 style="font-family: 'Instrument Serif', serif; font-size: 34px; font-weight: 400; margin: 0;">{{ profile.name }}</h1>
+                  <span style="{{ profile.badge }}">{{ profile.status }}</span>
+                </div>
+                <p style="margin: 6px 0 0; font-size: 13px; color: #525252;">{{ profile.meta }}</p>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button onClick="{{ openStatus }}" style="height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Set status</button>
+                <button onClick="{{ openIssue }}" style="height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">New issue</button>
+                <button onClick="{{ goUpload }}" style="height: 36px; padding: 0 14px; border: 1px solid #000; border-radius: 4px; background: #000; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 8px;" style-hover="opacity: 0.9;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m17 8-5-5-5 5"></path><path d="M12 3v12"></path></svg>
+                  Upload file
+                </button>
+              </div>
+            </div>
+            <div style="margin-top: 22px; display: flex; gap: 4px;">
+              <sc-for list="{{ profileTabs }}" as="t" hint-placeholder-count="4">
+                <button onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}</button>
+              </sc-for>
+            </div>
+          </header>
+          <hr style="border: 0; border-top: 1px solid #E4E4E4; margin: 0;">
+
+          <sc-if value="{{ profileOverview }}">
+            <div style="padding: 32px 56px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px;">
+              <div style="border: 1px solid #E4E4E4; border-radius: 8px; background: #fff; padding: 24px;">
+                <h3 style="margin: 0 0 2px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em;">Integration</h3>
+                <p style="margin: 0 0 18px; font-size: 13px; color: #525252;">Set manually by an operator. Not derived from the Participant record.</p>
+                <div style="display: grid; grid-template-columns: 140px 1fr; row-gap: 12px; font-size: 13px;">
+                  <span style="color: #525252;">Status</span><span><span style="{{ profile.badge }}">{{ profile.status }}</span></span>
+                  <span style="color: #525252;">Last updated</span><span>{{ profile.statusUpdated }}</span>
+                  <span style="color: #525252;">Note</span><span>{{ profile.statusNote }}</span>
+                  <span style="color: #525252;">Expected schedule</span><span>{{ profile.schedule }}</span>
+                </div>
+              </div>
+              <div style="border: 1px solid #E4E4E4; border-radius: 8px; background: #fff; padding: 24px;">
+                <h3 style="margin: 0 0 2px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em;">This period</h3>
+                <p style="margin: 0 0 18px; font-size: 13px; color: #525252;">{{ periodLabel }}</p>
+                <div style="display: grid; grid-template-columns: 140px 1fr; row-gap: 12px; font-size: 13px;">
+                  <span style="color: #525252;">Submission</span><span>{{ profile.periodState }}</span>
+                  <span style="color: #525252;">Attempts</span><span>{{ profile.attempts }}</span>
+                  <span style="color: #525252;">Documents</span><span>{{ profile.docSummary }}</span>
+                  <span style="color: #525252;">Open issues</span><span>{{ profile.openIssues }}</span>
+                </div>
+              </div>
+              <div style="grid-column: span 2; border: 1px solid #E4E4E4; border-radius: 8px; background: #fff; padding: 24px;">
+                <h3 style="margin: 0 0 2px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em;">Primary contacts</h3>
+                <p style="margin: 0 0 18px; font-size: 13px; color: #525252;">From the contact list document on file.</p>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                  <sc-for list="{{ profile.contacts }}" as="c" hint-placeholder-count="3">
+                    <div style="border-left: 1px solid #E4E4E4; padding-left: 16px;">
+                      <div style="font-weight: 500;">{{ c.name }}</div>
+                      <div style="font-size: 13px; color: #525252;">{{ c.role }}</div>
+                      <div style="font-size: 13px; color: #525252; font-family: 'Geist Mono', monospace;">{{ c.email }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ profileSubs }}">
+            <div>
+              <div style="padding: 24px 56px 14px; display: flex; align-items: center; justify-content: space-between;">
+                <p style="margin: 0; font-size: 13px; color: #525252;">Every attempt is retained for audit. A resubmission is a new entry against the same reporting period.</p>
+                <button onClick="{{ openExport }}" style="height: 32px; padding: 0 12px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Export history</button>
+              </div>
+              <table style="width: 100%; border-collapse: collapse; background: #fff; border-top: 1px solid #E4E4E4;">
+                <thead>
+                  <tr style="border-bottom: 1px solid #E4E4E4;">
+                    <th style="text-align: left; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Period</th>
+                    <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">File</th>
+                    <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Submitted</th>
+                    <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Uploaded by</th>
+                    <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Result</th>
+                    <th style="text-align: right; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Errors</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <sc-for list="{{ profile.submissions }}" as="s" hint-placeholder-count="5">
+                    <tr onClick="{{ s.go }}" style="border-bottom: 1px solid #F0F0F0; cursor: pointer;" style-hover="background: #FAFAFA;">
+                      <td style="padding: 13px 56px;">{{ s.period }}</td>
+                      <td style="padding: 13px 12px; font-family: 'Geist Mono', monospace; font-size: 12px;">{{ s.file }}</td>
+                      <td style="padding: 13px 12px; color: #525252;">{{ s.date }}</td>
+                      <td style="padding: 13px 12px; color: #525252;">{{ s.uploader }}</td>
+                      <td style="padding: 13px 12px;"><span style="{{ s.badge }}">{{ s.result }}</span></td>
+                      <td style="padding: 13px 56px; text-align: right; font-family: 'Geist Mono', monospace; font-size: 12px; color: #525252;">{{ s.errors }}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ profileDocs }}">
+            <div>
+              <div style="padding: 24px 56px 14px; display: flex; align-items: center; justify-content: space-between;">
+                <p style="margin: 0; font-size: 13px; color: #525252;">Status is derived from the expiry date. Only <strong style="font-weight: 500; color: #000;">Missing</strong> is set by hand.</p>
+                <button onClick="{{ uploadDoc }}" style="height: 32px; padding: 0 12px; border: 1px solid #000; border-radius: 4px; background: #000; color: #fff; cursor: pointer;" style-hover="opacity: 0.9;">Upload document</button>
+              </div>
+              <table style="width: 100%; border-collapse: collapse; background: #fff; border-top: 1px solid #E4E4E4;">
+                <thead>
+                  <tr style="border-bottom: 1px solid #E4E4E4;">
+                    <th style="text-align: left; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Document type</th>
+                    <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">File</th>
+                    <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Uploaded</th>
+                    <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Expires</th>
+                    <th style="text-align: right; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <sc-for list="{{ profile.docs }}" as="d" hint-placeholder-count="6">
+                    <tr style="border-bottom: 1px solid #F0F0F0;" style-hover="background: #FAFAFA;">
+                      <td style="padding: 13px 56px; font-weight: 500;">{{ d.type }}</td>
+                      <td style="padding: 13px 12px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #525252;">{{ d.file }}</td>
+                      <td style="padding: 13px 12px; color: #525252;">{{ d.uploaded }}</td>
+                      <td style="padding: 13px 12px; color: #525252;">{{ d.expiry }}</td>
+                      <td style="padding: 13px 56px; text-align: right;"><span style="{{ d.badge }}">{{ d.status }}</span></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ profileIssues }}">
+            <div>
+              <div style="padding: 24px 56px 14px; display: flex; align-items: center; justify-content: space-between;">
+                <p style="margin: 0; font-size: 13px; color: #525252;">Issues raised against this participant.</p>
+                <button onClick="{{ openIssue }}" style="height: 32px; padding: 0 12px; border: 1px solid #000; border-radius: 4px; background: #000; color: #fff; cursor: pointer;" style-hover="opacity: 0.9;">New issue</button>
+              </div>
+              <table style="width: 100%; border-collapse: collapse; background: #fff; border-top: 1px solid #E4E4E4;">
+                <thead>
+                  <tr style="border-bottom: 1px solid #E4E4E4;">
+                    <th style="text-align: left; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Issue</th>
+                    <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Severity</th>
+                    <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Assignee</th>
+                    <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Due</th>
+                    <th style="text-align: right; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <sc-for list="{{ profile.issues }}" as="i" hint-placeholder-count="3">
+                    <tr onClick="{{ i.go }}" style="border-bottom: 1px solid #F0F0F0; cursor: pointer;" style-hover="background: #FAFAFA;">
+                      <td style="padding: 13px 56px;">
+                        <div style="font-weight: 500;">{{ i.title }}</div>
+                        <div style="font-size: 12px; color: #525252; font-family: 'Geist Mono', monospace;">{{ i.id }}</div>
+                      </td>
+                      <td style="padding: 13px 12px;"><span style="{{ i.sevBadge }}">{{ i.severity }}</span></td>
+                      <td style="padding: 13px 12px; color: #525252;">{{ i.assignee }}</td>
+                      <td style="padding: 13px 12px; color: #525252;">{{ i.due }}</td>
+                      <td style="padding: 13px 56px; text-align: right;"><span style="{{ i.badge }}">{{ i.status }}</span></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isUpload }}">
+        <div>
+          <header style="padding: 40px 56px 26px;">
+            <h1 style="font-family: 'Instrument Serif', serif; font-size: 34px; font-weight: 400; margin: 0 0 4px;">Submit transaction report</h1>
+            <p style="margin: 0; font-size: 14px; color: #525252;">{{ upload.participantName }} · {{ periodLabel }} · CSV or XLSX, up to 25 MB</p>
+          </header>
+          <hr style="border: 0; border-top: 1px solid #E4E4E4; margin: 0;">
+          <div style="padding: 32px 56px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start;">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+
+              <sc-if value="{{ upload.isIdle }}">
+                <div>
+                  <div style="border: 1px dashed #C9C9C9; border-radius: 8px; background: #fff; padding: 48px; text-align: center;">
+                    <h3 style="font-family: 'Instrument Serif', serif; font-size: 22px; font-weight: 400; margin: 0 0 6px;">Choose a file to validate</h3>
+                    <p style="margin: 0 0 20px; font-size: 13px; color: #525252;">Only .csv and .xlsx are accepted. Validation runs before anything is stored.</p>
+                    <div style="display: flex; gap: 8px; justify-content: center;">
+                      <sc-for list="{{ upload.candidates }}" as="c" hint-placeholder-count="3">
+                        <button onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.name }}</button>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <sc-if value="{{ upload.rejected }}">
+                    <div style="margin-top: 16px; border: 1px solid #E5595E; border-radius: 8px; background: #fff; padding: 16px 18px; display: flex; gap: 12px;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E5595E" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+                      <div>
+                        <div style="font-weight: 500; color: #E5595E;">{{ upload.rejectTitle }}</div>
+                        <div style="font-size: 13px; color: #525252;">{{ upload.rejectBody }}</div>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ upload.isChecking }}">
+                <div style="border: 1px solid #E4E4E4; border-radius: 8px; background: #fff; padding: 28px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+                    <div>
+                      <div style="font-weight: 500; font-family: 'Geist Mono', monospace; font-size: 13px;">{{ upload.fileName }}</div>
+                      <div style="font-size: 13px; color: #525252;">Validating against the {{ upload.templateName }} template</div>
+                    </div>
+                    <span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #525252;">{{ upload.progressLabel }}</span>
+                  </div>
+                  <div style="height: 4px; background: #EBEBEB; border-radius: 2px; overflow: hidden;">
+                    <div style="{{ upload.progressStyle }}"></div>
+                  </div>
+                  <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 8px;">
+                    <sc-for list="{{ upload.steps }}" as="st" hint-placeholder-count="4">
+                      <div style="display: flex; align-items: center; gap: 10px; font-size: 13px;">
+                        <span style="{{ st.dot }}"></span>
+                        <span style="{{ st.text }}">{{ st.label }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ upload.isFailed }}">
+                <div>
+                  <div style="border: 1px solid #E5595E; border-radius: 8px; background: #fff; padding: 20px 22px;">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px;">
+                      <div style="display: flex; gap: 12px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E5595E" stroke-width="1.5" stroke-linecap="round" style="margin-top: 2px;"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+                        <div>
+                          <div style="font-weight: 500; color: #E5595E;">Validation failed. Nothing was ingested.</div>
+                          <div style="font-size: 13px; color: #525252; max-width: 62ch;">{{ upload.failSummary }} A file is accepted in full or rejected in full — no rows from this attempt were written to the database.</div>
+                        </div>
+                      </div>
+                      <button onClick="{{ upload.downloadReport }}" style="flex: none; height: 32px; padding: 0 12px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Download report</button>
+                    </div>
+                  </div>
+                  <div style="margin-top: 20px; border: 1px solid #E4E4E4; border-radius: 8px; background: #fff; overflow: hidden;">
+                    <div style="padding: 16px 20px; border-bottom: 1px solid #E4E4E4; display: flex; align-items: center; justify-content: space-between;">
+                      <h3 style="margin: 0; font-size: 15px; font-weight: 600;">Error report</h3>
+                      <span style="font-size: 13px; color: #525252;">{{ upload.errorCount }} violations across {{ upload.errorRows }} rows</span>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse;">
+                      <thead>
+                        <tr style="border-bottom: 1px solid #E4E4E4;">
+                          <th style="text-align: left; padding: 9px 20px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500; width: 70px;">Row</th>
+                          <th style="text-align: left; padding: 9px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500; width: 200px;">Column</th>
+                          <th style="text-align: left; padding: 9px 20px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Rule violated</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <sc-for list="{{ upload.errors }}" as="e" hint-placeholder-count="7">
+                          <tr style="border-bottom: 1px solid #F0F0F0;">
+                            <td style="padding: 11px 20px; font-family: 'Geist Mono', monospace; font-size: 12px;">{{ e.row }}</td>
+                            <td style="padding: 11px 12px; font-family: 'Geist Mono', monospace; font-size: 12px;">{{ e.column }}</td>
+                            <td style="padding: 11px 20px; color: #525252;">{{ e.rule }}</td>
+                          </tr>
+                        </sc-for>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div style="margin-top: 20px; display: flex; align-items: center; gap: 10px;">
+                    <button onClick="{{ upload.reupload }}" style="height: 36px; padding: 0 14px; border: 1px solid #000; border-radius: 4px; background: #000; color: #fff; cursor: pointer;" style-hover="opacity: 0.9;">Re-upload corrected file</button>
+                    <button onClick="{{ upload.goHistory }}" style="height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">View submission history</button>
+                    <span style="font-size: 13px; color: #525252;">Attempt {{ upload.attempt }} stays in history for audit.</span>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ upload.isPassed }}">
+                <div>
+                  <div style="border: 1px solid #E4E4E4; border-radius: 8px; background: #fff; padding: 32px;">
+                    <h3 style="font-family: 'Instrument Serif', serif; font-size: 24px; font-weight: 400; margin: 0 0 6px;">File ingested</h3>
+                    <p style="margin: 0 0 20px; font-size: 13px; color: #525252; max-width: 62ch;">{{ upload.passSummary }}</p>
+                    <div style="display: grid; grid-template-columns: 150px 1fr; row-gap: 10px; font-size: 13px; border-top: 1px solid #E4E4E4; padding-top: 18px;">
+                      <span style="color: #525252;">File</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px;">{{ upload.fileName }}</span>
+                      <span style="color: #525252;">Rows ingested</span><span>{{ upload.rowCount }}</span>
+                      <span style="color: #525252;">Reporting period</span><span>{{ periodLabel }}</span>
+                      <span style="color: #525252;">Linked attempts</span><span>{{ upload.linked }}</span>
+                    </div>
+                  </div>
+                  <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button onClick="{{ upload.goHistory }}" style="height: 36px; padding: 0 14px; border: 1px solid #000; border-radius: 4px; background: #000; color: #fff; cursor: pointer;" style-hover="opacity: 0.9;">View submission history</button>
+                    <button onClick="{{ upload.reset }}" style="height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Submit another file</button>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+
+            <aside style="border: 1px solid #E4E4E4; border-radius: 8px; background: #fff; padding: 20px;">
+              <h3 style="margin: 0 0 2px; font-size: 14px; font-weight: 600;">Expected template</h3>
+              <p style="margin: 0 0 16px; font-size: 13px; color: #525252;">{{ upload.templateName }} · v{{ upload.templateVersion }}</p>
+              <div style="display: flex; flex-direction: column; gap: 0; border-top: 1px solid #F0F0F0;">
+                <sc-for list="{{ upload.templateCols }}" as="c" hint-placeholder-count="8">
+                  <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #F0F0F0;">
+                    <span style="font-family: 'Geist Mono', monospace; font-size: 12px;">{{ c.name }}</span>
+                    <span style="font-size: 11px; color: #525252; text-align: right; white-space: nowrap;">{{ c.type }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <button onClick="{{ goTemplates }}" style="margin-top: 16px; border: 0; background: none; padding: 0; color: #525252; cursor: pointer; text-decoration: underline;" style-hover="color: #000;">Edit template</button>
+            </aside>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isIntegrations }}">
+        <div>
+          <header style="padding: 40px 56px 26px;">
+            <h1 style="font-family: 'Instrument Serif', serif; font-size: 34px; font-weight: 400; margin: 0 0 4px;">Integrations monitor</h1>
+            <p style="margin: 0; font-size: 14px; color: #525252;">Who is exchanging data with {{ orgName }} right now.</p>
+          </header>
+          <div style="padding: 0 56px 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <sc-for list="{{ statusFilters }}" as="f" hint-placeholder-count="5">
+              <button onClick="{{ f.go }}" style="{{ f.style }}">{{ f.label }}</button>
+            </sc-for>
+            <select value="{{ fspFilter }}" onChange="{{ setFspFilter }}" style="margin-left: 8px; height: 30px; padding: 0 8px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff; cursor: pointer;">
+              <sc-for list="{{ fspTypes }}" as="t" hint-placeholder-count="3">
+                <option>{{ t }}</option>
+              </sc-for>
+            </select>
+          </div>
+          <hr style="border: 0; border-top: 1px solid #E4E4E4; margin: 0;">
+          <sc-if value="{{ showAutoFlagging }}" hint-placeholder-val="{{ true }}">
+            <div style="border-bottom: 1px solid #E4E4E4; background: #fff; padding: 14px 56px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: #525252;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+              <span>Schedule check ran {{ scheduleCheckTime }}. <strong style="font-weight: 500; color: #000;">{{ autoFlagged }} participants</strong> were flagged automatically for a missed expected submission. This is a schedule comparison, not anomaly detection.</span>
+            </div>
+          </sc-if>
+          <table style="width: 100%; border-collapse: collapse; background: #fff;">
+            <thead>
+              <tr style="border-bottom: 1px solid #E4E4E4;">
+                <th style="text-align: left; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Participant</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Status</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Note</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Source</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Last updated</th>
+                <th style="text-align: right; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ integrationRows }}" as="r" hint-placeholder-count="10">
+                <tr style="border-bottom: 1px solid #F0F0F0;" style-hover="background: #FAFAFA;">
+                  <td style="padding: 13px 56px;">
+                    <button onClick="{{ r.go }}" style="border: 0; background: none; padding: 0; font-weight: 500; cursor: pointer;" style-hover="text-decoration: underline;">{{ r.name }}</button>
+                    <div style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #525252;">{{ r.code }}</div>
+                  </td>
+                  <td style="padding: 13px 12px;"><span style="{{ r.badge }}">{{ r.status }}</span></td>
+                  <td style="padding: 13px 12px; color: #525252; max-width: 340px;">{{ r.note }}</td>
+                  <td style="padding: 13px 12px; color: #525252; font-size: 13px;">{{ r.source }}</td>
+                  <td style="padding: 13px 12px; color: #525252; font-size: 13px;">{{ r.updated }}</td>
+                  <td style="padding: 13px 56px; text-align: right;">
+                    <button onClick="{{ r.setStatus }}" style="height: 30px; padding: 0 10px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Set status</button>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isCompliance }}">
+        <div>
+          <header style="padding: 40px 56px 26px;">
+            <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;">
+              <div>
+                <h1 style="font-family: 'Instrument Serif', serif; font-size: 34px; font-weight: 400; margin: 0 0 4px;">Compliance documents</h1>
+                <p style="margin: 0; font-size: 14px; color: #525252;">Expiring, expired and missing documents across the whole roster.</p>
+              </div>
+              <button onClick="{{ openExport }}" style="height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Export report</button>
+            </div>
+          </header>
+          <div style="padding: 0 56px 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <sc-for list="{{ docFilters }}" as="f" hint-placeholder-count="4">
+              <button onClick="{{ f.go }}" style="{{ f.style }}">{{ f.label }}</button>
+            </sc-for>
+          </div>
+          <hr style="border: 0; border-top: 1px solid #E4E4E4; margin: 0;">
+          <table style="width: 100%; border-collapse: collapse; background: #fff;">
+            <thead>
+              <tr style="border-bottom: 1px solid #E4E4E4;">
+                <th style="text-align: left; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Participant</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Document type</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Expires</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Owner</th>
+                <th style="text-align: right; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Status</th>
+                <th style="text-align: right; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ rosterDocs }}" as="d" hint-placeholder-count="9">
+                <tr style="border-bottom: 1px solid #F0F0F0;" style-hover="background: #FAFAFA;">
+                  <td style="padding: 13px 56px;">
+                    <button onClick="{{ d.go }}" style="border: 0; background: none; padding: 0; font-weight: 500; cursor: pointer;" style-hover="text-decoration: underline;">{{ d.participant }}</button>
+                  </td>
+                  <td style="padding: 13px 12px;">{{ d.type }}</td>
+                  <td style="padding: 13px 12px; color: #525252;">{{ d.expiry }}</td>
+                  <td style="padding: 13px 12px; color: #525252;">{{ d.owner }}</td>
+                  <td style="padding: 13px 12px; text-align: right;"><span style="{{ d.badge }}">{{ d.status }}</span></td>
+                  <td style="padding: 13px 56px; text-align: right;">
+                    <button onClick="{{ d.chase }}" style="border: 0; background: none; padding: 0; color: #525252; cursor: pointer; text-decoration: underline;" style-hover="color: #000;">{{ d.action }}</button>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isIssues }}">
+        <div>
+          <header style="padding: 40px 56px 22px;">
+            <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;">
+              <div>
+                <h1 style="font-family: 'Instrument Serif', serif; font-size: 34px; font-weight: 400; margin: 0 0 4px;">Issues</h1>
+                <p style="margin: 0; font-size: 14px; color: #525252;">Follow-ups raised against participants, with an owner and a due date.</p>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button onClick="{{ openExport }}" style="height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Export</button>
+                <button onClick="{{ openIssue }}" style="height: 36px; padding: 0 14px; border: 1px solid #000; border-radius: 4px; background: #000; color: #fff; cursor: pointer;" style-hover="opacity: 0.9;">New issue</button>
+              </div>
+            </div>
+            <div style="margin-top: 20px; display: flex; gap: 4px;">
+              <sc-for list="{{ issueScopes }}" as="s" hint-placeholder-count="2">
+                <button onClick="{{ s.go }}" style="{{ s.style }}">{{ s.label }}</button>
+              </sc-for>
+            </div>
+          </header>
+          <div style="padding: 0 56px 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <sc-for list="{{ issueFilters }}" as="f" hint-placeholder-count="5">
+              <button onClick="{{ f.go }}" style="{{ f.style }}">{{ f.label }}</button>
+            </sc-for>
+          </div>
+          <hr style="border: 0; border-top: 1px solid #E4E4E4; margin: 0;">
+          <table style="width: 100%; border-collapse: collapse; background: #fff;">
+            <thead>
+              <tr style="border-bottom: 1px solid #E4E4E4;">
+                <th style="text-align: left; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Issue</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Participant</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Severity</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Assignee</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Due</th>
+                <th style="text-align: right; padding: 10px 56px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ issueRows }}" as="i" hint-placeholder-count="8">
+                <tr onClick="{{ i.go }}" style="border-bottom: 1px solid #F0F0F0; cursor: pointer;" style-hover="background: #FAFAFA;">
+                  <td style="padding: 13px 56px;">
+                    <div style="font-weight: 500;">{{ i.title }}</div>
+                    <div style="font-size: 11px; color: #525252; font-family: 'Geist Mono', monospace;">{{ i.id }} · raised {{ i.raised }}</div>
+                  </td>
+                  <td style="padding: 13px 12px; color: #525252;">{{ i.participant }}</td>
+                  <td style="padding: 13px 12px;"><span style="{{ i.sevBadge }}">{{ i.severity }}</span></td>
+                  <td style="padding: 13px 12px; color: #525252;">{{ i.assignee }}</td>
+                  <td style="padding: 13px 12px;"><span style="{{ i.dueStyle }}">{{ i.due }}</span></td>
+                  <td style="padding: 13px 56px; text-align: right;"><span style="{{ i.badge }}">{{ i.status }}</span></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+          <sc-if value="{{ issuesEmpty }}">
+            <div style="padding: 80px 56px; text-align: center;">
+              <h3 style="font-family: 'Instrument Serif', serif; font-size: 24px; font-weight: 400; margin: 0 0 6px;">Nothing assigned to you</h3>
+              <p style="margin: 0; font-size: 13px; color: #525252;">Issues assigned to {{ userName }} appear here.</p>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isSettings }}">
+        <div>
+          <header style="padding: 40px 56px 22px;">
+            <h1 style="font-family: 'Instrument Serif', serif; font-size: 34px; font-weight: 400; margin: 0 0 4px;">Configuration</h1>
+            <p style="margin: 0; font-size: 14px; color: #525252;">Templates and required document types are data, not code. Admins change them here.</p>
+            <div style="margin-top: 20px; display: flex; gap: 4px;">
+              <sc-for list="{{ settingsTabs }}" as="t" hint-placeholder-count="2">
+                <button onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}</button>
+              </sc-for>
+            </div>
+          </header>
+          <hr style="border: 0; border-top: 1px solid #E4E4E4; margin: 0;">
+
+          <sc-if value="{{ settingsIsTemplates }}">
+            <div style="padding: 32px 56px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: start;">
+              <div style="border: 1px solid #E4E4E4; border-radius: 8px; background: #fff; overflow: hidden;">
+                <div style="padding: 12px 16px; border-bottom: 1px solid #E4E4E4; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252;">FSP templates</div>
+                <sc-for list="{{ templateList }}" as="t" hint-placeholder-count="4">
+                  <button onClick="{{ t.go }}" style="{{ t.style }}">
+                    <span style="font-weight: 500;">{{ t.name }}</span>
+                    <span style="font-size: 11px; color: #525252;">{{ t.meta }}</span>
+                  </button>
+                </sc-for>
+              </div>
+              <div style="border: 1px solid #E4E4E4; border-radius: 8px; background: #fff; overflow: hidden;">
+                <div style="padding: 20px 24px; border-bottom: 1px solid #E4E4E4; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;">
+                  <div>
+                    <h3 style="margin: 0 0 2px; font-size: 15px; font-weight: 600;">{{ activeTemplate.name }}</h3>
+                    <p style="margin: 0; font-size: 13px; color: #525252;">{{ activeTemplate.meta }} · applies to {{ activeTemplate.applies }}</p>
+                  </div>
+                  <div style="display: flex; gap: 8px;">
+                    <button onClick="{{ addColumn }}" style="height: 32px; padding: 0 12px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Add column</button>
+                    <button onClick="{{ publishTemplate }}" style="height: 32px; padding: 0 12px; border: 1px solid #000; border-radius: 4px; background: #000; color: #fff; cursor: pointer;" style-hover="opacity: 0.9;">Publish version</button>
+                  </div>
+                </div>
+                <table style="width: 100%; border-collapse: collapse;">
+                  <thead>
+                    <tr style="border-bottom: 1px solid #E4E4E4;">
+                      <th style="text-align: left; padding: 9px 24px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Column</th>
+                      <th style="text-align: left; padding: 9px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Type</th>
+                      <th style="text-align: left; padding: 9px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Rule</th>
+                      <th style="text-align: right; padding: 9px 24px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Required</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <sc-for list="{{ activeTemplate.columns }}" as="c" hint-placeholder-count="8">
+                      <tr style="border-bottom: 1px solid #F0F0F0;" style-hover="background: #FAFAFA;">
+                        <td style="padding: 11px 24px; font-family: 'Geist Mono', monospace; font-size: 12px;">{{ c.name }}</td>
+                        <td style="padding: 11px 12px; color: #525252;">{{ c.type }}</td>
+                        <td style="padding: 11px 12px; color: #525252;">{{ c.rule }}</td>
+                        <td style="padding: 11px 24px; text-align: right;">
+                          <button onClick="{{ c.toggle }}" style="{{ c.reqStyle }}">{{ c.required }}</button>
+                        </td>
+                      </tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ settingsIsDocTypes }}">
+            <div style="padding: 32px 56px; max-width: 900px;">
+              <div style="border: 1px solid #E4E4E4; border-radius: 8px; background: #fff; overflow: hidden;">
+                <div style="padding: 20px 24px; border-bottom: 1px solid #E4E4E4; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;">
+                  <div>
+                    <h3 style="margin: 0 0 2px; font-size: 15px; font-weight: 600;">Required document types</h3>
+                    <p style="margin: 0; font-size: 13px; color: #525252;">A required type with no upload shows as Missing on the participant.</p>
+                  </div>
+                  <button onClick="{{ addDocType }}" style="height: 32px; padding: 0 12px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Add type</button>
+                </div>
+                <table style="width: 100%; border-collapse: collapse;">
+                  <thead>
+                    <tr style="border-bottom: 1px solid #E4E4E4;">
+                      <th style="text-align: left; padding: 9px 24px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Type</th>
+                      <th style="text-align: left; padding: 9px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Renewal</th>
+                      <th style="text-align: left; padding: 9px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Warn before expiry</th>
+                      <th style="text-align: right; padding: 9px 12px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">On file</th>
+                      <th style="text-align: right; padding: 9px 24px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #525252; font-weight: 500;">Required</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <sc-for list="{{ docTypes }}" as="d" hint-placeholder-count="6">
+                      <tr style="border-bottom: 1px solid #F0F0F0;" style-hover="background: #FAFAFA;">
+                        <td style="padding: 11px 24px; font-weight: 500;">{{ d.name }}</td>
+                        <td style="padding: 11px 12px; color: #525252;">{{ d.renewal }}</td>
+                        <td style="padding: 11px 12px; color: #525252;">{{ d.warn }}</td>
+                        <td style="padding: 11px 12px; text-align: right; font-family: 'Geist Mono', monospace; font-size: 12px; color: #525252;">{{ d.onFile }}</td>
+                        <td style="padding: 11px 24px; text-align: right;">
+                          <button onClick="{{ d.toggle }}" style="{{ d.reqStyle }}">{{ d.required }}</button>
+                        </td>
+                      </tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </main>
+
+  <sc-if value="{{ dialogOpen }}">
+    <div style="position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: grid; place-items: center; z-index: 50; animation: dcfade 150ms ease-out;">
+      <div style="{{ dialogBoxStyle }}">
+
+        <sc-if value="{{ isStatusDialog }}">
+          <div>
+            <div style="padding: 24px 24px 0;">
+              <h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em;">Set integration status</h2>
+              <p style="margin: 0; font-size: 13px; color: #525252;">{{ statusTargetName }} · a note is required so the change is auditable.</p>
+            </div>
+            <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 16px;">
+              <div>
+                <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Status</label>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <sc-for list="{{ statusOptions }}" as="o" hint-placeholder-count="4">
+                    <button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div>
+                <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Note</label>
+                <textarea value="{{ statusNote }}" onChange="{{ setStatusNote }}" rows="3" placeholder="What changed, and how you know" style="width: 100%; padding: 8px 10px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff; resize: vertical;"></textarea>
+                <p style="margin: 6px 0 0; font-size: 12px; color: #525252;">Recorded against {{ userName }} at {{ nowLabel }}.</p>
+              </div>
+            </div>
+            <div style="padding: 16px 24px; border-top: 1px solid #E4E4E4; display: flex; justify-content: flex-end; gap: 8px;">
+              <button onClick="{{ closeDialog }}" style="height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Cancel</button>
+              <button onClick="{{ saveStatus }}" style="{{ saveStatusStyle }}">Save status</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isIssueDialog }}">
+          <div>
+            <div style="padding: 24px 24px 0;">
+              <h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em;">New issue</h2>
+              <p style="margin: 0; font-size: 13px; color: #525252;">Raise a follow-up against a participant and give it an owner.</p>
+            </div>
+            <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 16px;">
+              <div>
+                <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Participant</label>
+                <select value="{{ draft.participant }}" onChange="{{ setDraftParticipant }}" style="width: 100%; height: 36px; padding: 0 8px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff;">
+                  <sc-for list="{{ participantNames }}" as="n" hint-placeholder-count="10">
+                    <option>{{ n }}</option>
+                  </sc-for>
+                </select>
+              </div>
+              <div>
+                <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Description</label>
+                <textarea value="{{ draft.desc }}" onChange="{{ setDraftDesc }}" rows="3" placeholder="What needs following up" style="width: 100%; padding: 8px 10px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff; resize: vertical;"></textarea>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                  <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Severity</label>
+                  <select value="{{ draft.severity }}" onChange="{{ setDraftSeverity }}" style="width: 100%; height: 36px; padding: 0 8px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff;">
+                    <option>Critical</option>
+                    <option>High</option>
+                    <option>Medium</option>
+                    <option>Low</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Due date</label>
+                  <input type="date" value="{{ draft.due }}" onChange="{{ setDraftDue }}" style="width: 100%; height: 36px; padding: 0 8px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff;">
+                </div>
+              </div>
+              <div>
+                <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Assignee</label>
+                <select value="{{ draft.assignee }}" onChange="{{ setDraftAssignee }}" style="width: 100%; height: 36px; padding: 0 8px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff;">
+                  <sc-for list="{{ people }}" as="p" hint-placeholder-count="4">
+                    <option>{{ p }}</option>
+                  </sc-for>
+                </select>
+                <p style="margin: 6px 0 0; font-size: 12px; color: #525252;">They get a notification now, and again if the issue passes its due date.</p>
+              </div>
+            </div>
+            <div style="padding: 16px 24px; border-top: 1px solid #E4E4E4; display: flex; justify-content: flex-end; gap: 8px;">
+              <button onClick="{{ closeDialog }}" style="height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Cancel</button>
+              <button onClick="{{ saveIssue }}" style="{{ saveIssueStyle }}">Create issue</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isIssueDetail }}">
+          <div>
+            <div style="padding: 24px 24px 0;">
+              <div style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #525252;">{{ detail.id }}</div>
+              <h2 style="margin: 4px 0 8px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em;">{{ detail.title }}</h2>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="{{ detail.sevBadge }}">{{ detail.severity }}</span>
+                <span style="font-size: 13px; color: #525252;">{{ detail.participant }} · due {{ detail.due }}</span>
+              </div>
+            </div>
+            <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 18px;">
+              <div style="display: grid; grid-template-columns: 110px 1fr; row-gap: 10px; font-size: 13px;">
+                <span style="color: #525252;">Raised by</span><span>{{ detail.raisedBy }}</span>
+                <span style="color: #525252;">Raised</span><span>{{ detail.raised }}</span>
+                <span style="color: #525252;">Assignee</span>
+                <span>
+                  <select value="{{ detail.assignee }}" onChange="{{ reassign }}" style="height: 30px; padding: 0 6px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff;">
+                    <sc-for list="{{ people }}" as="p" hint-placeholder-count="4">
+                      <option>{{ p }}</option>
+                    </sc-for>
+                  </select>
+                </span>
+              </div>
+              <div>
+                <div style="font-size: 13px; font-weight: 500; margin-bottom: 6px;">Status</div>
+                <div style="display: flex; gap: 6px;">
+                  <sc-for list="{{ issueStatusOptions }}" as="o" hint-placeholder-count="4">
+                    <button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="border-top: 1px solid #E4E4E4; padding-top: 14px;">
+                <div style="font-size: 13px; font-weight: 500; margin-bottom: 8px;">Activity</div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <sc-for list="{{ detail.activity }}" as="a" hint-placeholder-count="3">
+                    <div style="display: flex; gap: 10px; font-size: 13px;">
+                      <span style="color: #525252; font-family: 'Geist Mono', monospace; font-size: 11px; padding-top: 2px; white-space: nowrap;">{{ a.when }}</span>
+                      <span style="color: #525252;">{{ a.text }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+            <div style="padding: 16px 24px; border-top: 1px solid #E4E4E4; display: flex; justify-content: space-between; gap: 8px;">
+              <button onClick="{{ goParticipantFromIssue }}" style="height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Open participant</button>
+              <button onClick="{{ closeDialog }}" style="height: 36px; padding: 0 14px; border: 1px solid #000; border-radius: 4px; background: #000; color: #fff; cursor: pointer;" style-hover="opacity: 0.9;">Done</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isExportDialog }}">
+          <div>
+            <div style="padding: 24px 24px 0;">
+              <h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em;">Export report</h2>
+              <p style="margin: 0; font-size: 13px; color: #525252;">Filtered by participant and date range, for sharing outside the platform.</p>
+            </div>
+            <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 16px;">
+              <div>
+                <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Report</label>
+                <select value="{{ exportDraft.report }}" onChange="{{ setExportReport }}" style="width: 100%; height: 36px; padding: 0 8px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff;">
+                  <option>Submission history</option>
+                  <option>Integration status</option>
+                  <option>Compliance status</option>
+                  <option>Open issues</option>
+                </select>
+              </div>
+              <div>
+                <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Participant</label>
+                <select value="{{ exportDraft.participant }}" onChange="{{ setExportParticipant }}" style="width: 100%; height: 36px; padding: 0 8px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff;">
+                  <option>All participants</option>
+                  <sc-for list="{{ participantNames }}" as="n" hint-placeholder-count="10">
+                    <option>{{ n }}</option>
+                  </sc-for>
+                </select>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                  <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">From</label>
+                  <input type="date" value="{{ exportDraft.from }}" onChange="{{ setExportFrom }}" style="width: 100%; height: 36px; padding: 0 8px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff;">
+                </div>
+                <div>
+                  <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">To</label>
+                  <input type="date" value="{{ exportDraft.to }}" onChange="{{ setExportTo }}" style="width: 100%; height: 36px; padding: 0 8px; border: 1px solid #EBEBEB; border-radius: 4px; background: #fff;">
+                </div>
+              </div>
+              <div>
+                <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Format</label>
+                <div style="display: flex; gap: 6px;">
+                  <sc-for list="{{ exportFormats }}" as="f" hint-placeholder-count="2">
+                    <button onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+            <div style="padding: 16px 24px; border-top: 1px solid #E4E4E4; display: flex; justify-content: flex-end; gap: 8px;">
+              <button onClick="{{ closeDialog }}" style="height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;" style-hover="background: #F4F4F4;">Cancel</button>
+              <button onClick="{{ runExport }}" style="height: 36px; padding: 0 14px; border: 1px solid #000; border-radius: 4px; background: #000; color: #fff; cursor: pointer;" style-hover="opacity: 0.9;">Export</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toast }}">
+    <div style="position: fixed; bottom: 24px; right: 24px; z-index: 60; border: 1px solid #E4E4E4; border-radius: 8px; background: #fff; padding: 14px 18px; max-width: 360px; animation: dcfade 150ms ease-out;">
+      <div style="font-weight: 500;">{{ toastTitle }}</div>
+      <div style="font-size: 13px; color: #525252;">{{ toastBody }}</div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;orgName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;RSwitch&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;periodLabel&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;July 2026&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;showAutoFlagging&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behaviour&quot;}}">
+const BADGE = 'display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 4px; border: 1px solid #E4E4E4; background: #fff; font-size: 12px; font-weight: 500; white-space: nowrap;';
+const BADGE_SOLID = 'display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 4px; border: 1px solid #000; background: #000; color: #fff; font-size: 12px; font-weight: 500; white-space: nowrap;';
+const BADGE_MUTED = 'display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 4px; border: 1px solid #EBEBEB; background: #F4F4F4; color: #525252; font-size: 12px; font-weight: 500; white-space: nowrap;';
+const BADGE_BAD = 'display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 4px; border: 1px solid #E5595E; background: #fff; color: #E5595E; font-size: 12px; font-weight: 500; white-space: nowrap;';
+const dot = (fill) => 'width: 6px; height: 6px; border-radius: 50%; flex: none; ' + (fill === 'solid' ? 'background: #000;' : fill === 'half' ? 'background: #A3A3A3;' : fill === 'bad' ? 'background: #E5595E;' : 'background: transparent; border: 1px solid #A3A3A3;');
+const chip = (on) => 'height: 30px; padding: 0 12px; border-radius: 4px; cursor: pointer; font-size: 13px; ' + (on ? 'border: 1px solid #000; background: #000; color: #fff;' : 'border: 1px solid #E4E4E4; background: #fff; color: #000;');
+const tabStyle = (on) => 'height: 32px; padding: 0 12px; border: 0; border-bottom: 2px solid ' + (on ? '#000' : 'transparent') + '; background: none; cursor: pointer; font-size: 13px; font-weight: 500; color: ' + (on ? '#000' : '#525252') + ';';
+const navStyle = (on) => 'display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: 4px; cursor: pointer; text-align: left; font-size: 13px; font-weight: ' + (on ? '500' : '400') + '; background: ' + (on ? '#EBEBEB' : 'transparent') + '; color: ' + (on ? '#000' : '#525252') + ';';
+
+const STATUSES = ['Connected', 'Degraded', 'Disconnected', 'Maintenance'];
+const statusBadge = (s) => s === 'Connected' ? BADGE_SOLID : s === 'Disconnected' ? BADGE_BAD : s === 'Degraded' ? BADGE : BADGE_MUTED;
+const sevBadge = (s) => s === 'Critical' ? BADGE_BAD : s === 'High' ? BADGE_SOLID : s === 'Medium' ? BADGE : BADGE_MUTED;
+const docBadge = (s) => s === 'On File' ? BADGE_SOLID : s === 'Expiring Soon' ? BADGE : s === 'Expired' ? BADGE_BAD : BADGE_MUTED;
+const issueBadge = (s) => s === 'Open' ? BADGE : s === 'In Progress' ? BADGE_SOLID : BADGE_MUTED;
+
+const PEOPLE = ['Aline Uwase', 'Jean-Paul Habimana', 'Sandrine Mukamana', 'Eric Nsengimana', 'Diane Ingabire'];
+
+const PARTICIPANTS = [
+  { id: 'kvu', name: 'Kivu Commercial Bank', code: 'KVU', type: 'Commercial bank', status: 'Connected', note: 'Nightly file arriving on schedule since the June switchover.', source: 'Manual', updated: '18 Aug 2026, 09:12', by: 'Aline Uwase', schedule: 'Monthly, by the 5th working day', period: 'Received on time — 4 Aug 2026', attempts: '1 attempt' },
+  { id: 'aks', name: 'Akagera Savings & Credit', code: 'AKS', type: 'Microfinance', status: 'Degraded', note: 'Two of four expected batches missing. Their ops lead is aware.', source: 'Schedule check', updated: '20 Aug 2026, 06:00', by: 'System', schedule: 'Weekly, Mondays', period: 'Overdue by 6 days', attempts: '2 attempts, both failed' },
+  { id: 'mob', name: 'MobiPesa Rwanda', code: 'MOB', type: 'Mobile money', status: 'Connected', code2: '', updated: '17 Aug 2026, 14:40', note: 'Volume is high but stable. No action needed.', source: 'Manual', by: 'Eric Nsengimana', schedule: 'Daily, 02:00', period: 'Received on time — 3 Aug 2026', attempts: '1 attempt' },
+  { id: 'nym', name: 'Nyanza Microfinance', code: 'NYM', type: 'Microfinance', status: 'Disconnected', note: 'Certificate expired on their side. Reconnection planned for 25 Aug.', source: 'Manual', updated: '19 Aug 2026, 11:05', by: 'Jean-Paul Habimana', schedule: 'Monthly, by the 5th working day', period: 'Not received', attempts: 'No attempts' },
+  { id: 'vpl', name: 'Virunga Payments Ltd', code: 'VPL', type: 'Payment provider', status: 'Maintenance', note: 'Planned core upgrade, window closes 22 Aug 2026.', source: 'Manual', updated: '16 Aug 2026, 08:30', by: 'Aline Uwase', schedule: 'Weekly, Fridays', period: 'Paused for the window', attempts: '1 attempt' },
+  { id: 'rus', name: 'Rubavu Union SACCO', code: 'RUS', type: 'SACCO', status: 'Connected', note: 'First full month of automated submission.', source: 'Manual', updated: '12 Aug 2026, 16:20', by: 'Sandrine Mukamana', schedule: 'Monthly, by the 5th working day', period: 'Received on time — 5 Aug 2026', attempts: '2 attempts, first failed' },
+  { id: 'mcb', name: 'Muhanga Cooperative Bank', code: 'MCB', type: 'Commercial bank', status: 'Connected', note: 'Stable.', source: 'Manual', updated: '11 Aug 2026, 10:00', by: 'Aline Uwase', schedule: 'Monthly, by the 5th working day', period: 'Received on time — 4 Aug 2026', attempts: '1 attempt' },
+  { id: 'inf', name: 'Inyange Financial Services', code: 'INF', type: 'Payment provider', status: 'Degraded', note: 'Flagged automatically: expected file did not arrive by the 5th working day.', source: 'Schedule check', updated: '20 Aug 2026, 06:00', by: 'System', schedule: 'Monthly, by the 5th working day', period: 'Overdue by 9 days', attempts: 'No attempts' },
+  { id: 'twz', name: 'Twiza Money', code: 'TWZ', type: 'Mobile money', status: 'Connected', note: 'Stable.', source: 'Manual', updated: '10 Aug 2026, 09:45', by: 'Eric Nsengimana', schedule: 'Daily, 02:00', period: 'Received on time — 2 Aug 2026', attempts: '1 attempt' },
+  { id: 'byg', name: 'Bugesera Rural Bank', code: 'BYG', type: 'Commercial bank', status: 'Connected', note: 'Stable.', source: 'Manual', updated: '08 Aug 2026, 13:15', by: 'Sandrine Mukamana', schedule: 'Monthly, by the 5th working day', period: 'Received on time — 5 Aug 2026', attempts: '1 attempt' },
+];
+
+const SUBMISSIONS = [
+  { p: 'kvu', period: 'Jul 2026', file: 'KVU_TXN_202607.csv', date: '4 Aug 2026, 08:12', uploader: 'Aline Uwase', result: 'Passed', errors: '—' },
+  { p: 'kvu', period: 'Jun 2026', file: 'KVU_TXN_202606.csv', date: '3 Jul 2026, 09:40', uploader: 'Aline Uwase', result: 'Passed', errors: '—' },
+  { p: 'kvu', period: 'May 2026', file: 'KVU_TXN_202605.xlsx', date: '6 Jun 2026, 15:02', uploader: 'Bank upload', result: 'Failed', errors: '12' },
+  { p: 'kvu', period: 'May 2026', file: 'KVU_TXN_202605_v2.csv', date: '6 Jun 2026, 17:31', uploader: 'Aline Uwase', result: 'Passed', errors: '—' },
+  { p: 'aks', period: 'Jul 2026', file: 'AKS_WEEK31.xlsx', date: '14 Aug 2026, 10:20', uploader: 'Diane Ingabire', result: 'Failed', errors: '7' },
+  { p: 'aks', period: 'Jul 2026', file: 'AKS_WEEK31_fix.xlsx', date: '15 Aug 2026, 09:05', uploader: 'Diane Ingabire', result: 'Failed', errors: '3' },
+  { p: 'aks', period: 'Jun 2026', file: 'AKS_JUN.csv', date: '2 Jul 2026, 11:11', uploader: 'Diane Ingabire', result: 'Passed', errors: '—' },
+  { p: 'rus', period: 'Jul 2026', file: 'RUS_202607.csv', date: '5 Aug 2026, 07:55', uploader: 'Sandrine Mukamana', result: 'Passed', errors: '—' },
+  { p: 'rus', period: 'Jul 2026', file: 'RUS_202607_draft.csv', date: '4 Aug 2026, 18:22', uploader: 'Sandrine Mukamana', result: 'Failed', errors: '41' },
+  { p: 'mob', period: 'Jul 2026', file: 'MOB_D20260803.csv', date: '3 Aug 2026, 02:14', uploader: 'API', result: 'Passed', errors: '—' },
+];
+
+const DOCS = [
+  { p: 'kvu', type: 'Operating licence', file: 'KVU_licence_2026.pdf', uploaded: '12 Jan 2026', expiry: '31 Dec 2026' },
+  { p: 'kvu', type: 'UAT sign-off', file: 'KVU_UAT_signoff.pdf', uploaded: '02 Jun 2026', expiry: 'No expiry' },
+  { p: 'kvu', type: 'Infosec certification', file: 'KVU_ISO27001.pdf', uploaded: '18 Sep 2025', expiry: '17 Sep 2026' },
+  { p: 'kvu', type: 'Contact list', file: 'KVU_contacts_v4.xlsx', uploaded: '01 Aug 2026', expiry: 'No expiry' },
+  { p: 'kvu', type: 'AML policy', file: '—', uploaded: '—', expiry: '—' },
+  { p: 'kvu', type: 'PCI-DSS attestation', file: 'KVU_PCI_2025.pdf', uploaded: '20 Mar 2025', expiry: '19 Mar 2026' },
+  { p: 'aks', type: 'Operating licence', file: 'AKS_licence.pdf', uploaded: '04 Feb 2026', expiry: '30 Sep 2026' },
+  { p: 'aks', type: 'UAT sign-off', file: '—', uploaded: '—', expiry: '—' },
+  { p: 'aks', type: 'Infosec certification', file: 'AKS_infosec.pdf', uploaded: '11 Nov 2025', expiry: '10 Nov 2026' },
+  { p: 'nym', type: 'Operating licence', file: 'NYM_licence.pdf', uploaded: '09 Aug 2025', expiry: '08 Aug 2026' },
+  { p: 'nym', type: 'Contact list', file: '—', uploaded: '—', expiry: '—' },
+  { p: 'inf', type: 'Infosec certification', file: 'INF_infosec.pdf', uploaded: '01 Oct 2025', expiry: '12 Sep 2026' },
+  { p: 'vpl', type: 'PCI-DSS attestation', file: 'VPL_PCI.pdf', uploaded: '15 Sep 2025', expiry: '14 Sep 2026' },
+  { p: 'twz', type: 'AML policy', file: '—', uploaded: '—', expiry: '—' },
+  { p: 'mcb', type: 'Operating licence', file: 'MCB_licence.pdf', uploaded: '20 Jul 2026', expiry: '19 Jul 2027' },
+];
+
+const docStatus = (d) => {
+  if (d.file === '—') return 'Missing';
+  if (d.expiry === 'No expiry') return 'On File';
+  const t = Date.parse(d.expiry.replace(/(\d+) (\w+) (\d+)/, '$2 $1, $3'));
+  const now = Date.parse('20 Aug 2026'.replace(/(\d+) (\w+) (\d+)/, '$2 $1, $3'));
+  if (isNaN(t)) return 'On File';
+  const days = (t - now) / 86400000;
+  if (days < 0) return 'Expired';
+  if (days <= 60) return 'Expiring Soon';
+  return 'On File';
+};
+
+const ERRORS = [
+  { row: 14, column: 'TRANSACTION_AMOUNT', rule: 'Must be numeric with 2 decimal places. Found "N/A".' },
+  { row: 14, column: 'CURRENCY', rule: 'Must be an ISO 4217 code. Found "RWF " with trailing space.' },
+  { row: 27, column: 'MSISDN', rule: 'Required field is empty.' },
+  { row: 31, column: 'TXN_TIMESTAMP', rule: 'Must match YYYY-MM-DD HH:MM:SS. Found "31/07/2026 14:02".' },
+  { row: 88, column: 'CHANNEL', rule: 'Value "AGENT-POS" is not in the allowed list (POS, ATM, MOBILE, WEB).' },
+  { row: 104, column: 'PARTICIPANT_CODE', rule: 'Must equal the submitting participant code. Found "KVB", expected "KVU".' },
+  { row: 104, column: 'TRANSACTION_AMOUNT', rule: 'Value 61,400,000.00 exceeds the maximum 50,000,000.00.' },
+];
+
+const TEMPLATE_COLS = [
+  { name: 'PARTICIPANT_CODE', type: 'string(3)', rule: 'Must equal the submitting FSP code', required: 'Required' },
+  { name: 'TXN_ID', type: 'string(32)', rule: 'Unique within the file', required: 'Required' },
+  { name: 'TXN_TIMESTAMP', type: 'datetime', rule: 'YYYY-MM-DD HH:MM:SS', required: 'Required' },
+  { name: 'TRANSACTION_AMOUNT', type: 'decimal(14,2)', rule: '0.01 – 50,000,000.00', required: 'Required' },
+  { name: 'CURRENCY', type: 'string(3)', rule: 'ISO 4217', required: 'Required' },
+  { name: 'CHANNEL', type: 'enum', rule: 'POS, ATM, MOBILE, WEB', required: 'Required' },
+  { name: 'MSISDN', type: 'string(13)', rule: 'E.164, Rwanda prefixes only', required: 'Required' },
+  { name: 'COUNTERPARTY_CODE', type: 'string(3)', rule: 'Known participant code', required: 'Optional' },
+  { name: 'REVERSAL_FLAG', type: 'boolean', rule: 'Y or N', required: 'Optional' },
+];
+
+const TEMPLATES = [
+  { id: 'bank', name: 'Commercial bank — monthly', meta: 'v4 · 9 columns', applies: '4 participants' },
+  { id: 'mm', name: 'Mobile money — daily', meta: 'v7 · 11 columns', applies: '2 participants' },
+  { id: 'mfi', name: 'Microfinance — weekly', meta: 'v2 · 8 columns', applies: '2 participants' },
+  { id: 'psp', name: 'Payment provider — weekly', meta: 'v3 · 10 columns', applies: '2 participants' },
+];
+
+const DOC_TYPES = [
+  { name: 'Operating licence', renewal: 'Annual', warn: '60 days', onFile: '9 / 10', required: 'Required' },
+  { name: 'UAT sign-off', renewal: 'Once, per integration', warn: '—', onFile: '8 / 10', required: 'Required' },
+  { name: 'Infosec certification', renewal: 'Annual', warn: '60 days', onFile: '7 / 10', required: 'Required' },
+  { name: 'Contact list', renewal: 'Reviewed quarterly', warn: '—', onFile: '9 / 10', required: 'Required' },
+  { name: 'AML policy', renewal: 'Every 2 years', warn: '90 days', onFile: '6 / 10', required: 'Required' },
+  { name: 'PCI-DSS attestation', renewal: 'Annual', warn: '60 days', onFile: '4 / 10', required: 'Optional' },
+];
+
+class Component extends DCLogic {
+  state = {
+    route: 'overview',
+    pid: null,
+    tab: 'overview',
+    role: 'Compliance',
+    statusFilter: 'All',
+    fspFilter: 'All types',
+    docFilter: 'Needs action',
+    issueScope: 'all',
+    issueFilter: 'All',
+    settingsTab: 'templates',
+    templateId: 'bank',
+    dialog: null,
+    statusTarget: null,
+    statusValue: '',
+    statusNote: '',
+    detailId: null,
+    draft: { participant: '', desc: '', severity: 'Medium', due: '2026-09-04', assignee: PEOPLE[0] },
+    exportDraft: { report: 'Submission history', participant: 'All participants', from: '2026-07-01', to: '2026-08-20', format: 'PDF' },
+    upload: { stage: 'idle', pid: 'aks', file: null, attempt: 1, rejected: null, progress: 0 },
+    toast: null,
+    participants: PARTICIPANTS.map((p) => ({ ...p })),
+    submissions: SUBMISSIONS.map((s) => ({ ...s })),
+    docTypes: DOC_TYPES.map((d) => ({ ...d })),
+    templateCols: TEMPLATE_COLS.map((c) => ({ ...c })),
+    issues: [
+      { id: 'RDIP-118', p: 'aks', title: 'Weekly batch incomplete for three consecutive weeks', severity: 'Critical', assignee: 'Jean-Paul Habimana', due: '22 Aug 2026', status: 'In Progress', raised: '10 Aug 2026', raisedBy: 'Aline Uwase', activity: [{ when: '10 Aug', text: 'Aline Uwase raised the issue.' }, { when: '12 Aug', text: 'Assigned to Jean-Paul Habimana.' }, { when: '15 Aug', text: 'Status changed to In Progress.' }] },
+      { id: 'RDIP-121', p: 'nym', title: 'Reconnection blocked by expired certificate', severity: 'Critical', assignee: 'Aline Uwase', due: '25 Aug 2026', status: 'Open', raised: '14 Aug 2026', raisedBy: 'Eric Nsengimana', activity: [{ when: '14 Aug', text: 'Eric Nsengimana raised the issue.' }] },
+      { id: 'RDIP-122', p: 'kvu', title: 'AML policy has never been supplied', severity: 'High', assignee: 'Aline Uwase', due: '31 Aug 2026', status: 'Open', raised: '15 Aug 2026', raisedBy: 'Aline Uwase', activity: [{ when: '15 Aug', text: 'Aline Uwase raised the issue.' }] },
+      { id: 'RDIP-124', p: 'inf', title: 'August submission overdue, no contact from FSP', severity: 'High', assignee: 'Sandrine Mukamana', due: '21 Aug 2026', status: 'Open', raised: '18 Aug 2026', raisedBy: 'System', activity: [{ when: '18 Aug', text: 'Raised automatically by the schedule check.' }] },
+      { id: 'RDIP-125', p: 'kvu', title: 'PCI-DSS attestation expired in March', severity: 'Medium', assignee: 'Aline Uwase', due: '05 Sep 2026', status: 'Open', raised: '18 Aug 2026', raisedBy: 'Sandrine Mukamana', activity: [{ when: '18 Aug', text: 'Sandrine Mukamana raised the issue.' }] },
+      { id: 'RDIP-126', p: 'vpl', title: 'Confirm maintenance window closure', severity: 'Low', assignee: 'Diane Ingabire', due: '23 Aug 2026', status: 'In Progress', raised: '16 Aug 2026', raisedBy: 'Aline Uwase', activity: [{ when: '16 Aug', text: 'Aline Uwase raised the issue.' }, { when: '17 Aug', text: 'Status changed to In Progress.' }] },
+      { id: 'RDIP-112', p: 'rus', title: 'Column mapping mismatch on first submission', severity: 'Medium', assignee: 'Aline Uwase', due: '08 Aug 2026', status: 'Resolved', raised: '01 Aug 2026', raisedBy: 'Sandrine Mukamana', activity: [{ when: '01 Aug', text: 'Sandrine Mukamana raised the issue.' }, { when: '06 Aug', text: 'Status changed to Resolved.' }] },
+      { id: 'RDIP-104', p: 'mob', title: 'Duplicate transaction IDs in June file', severity: 'Low', assignee: 'Eric Nsengimana', due: '20 Jul 2026', status: 'Closed', raised: '10 Jul 2026', raisedBy: 'Eric Nsengimana', activity: [{ when: '10 Jul', text: 'Eric Nsengimana raised the issue.' }, { when: '19 Jul', text: 'Status changed to Closed.' }] },
+    ],
+  };
+
+  componentWillUnmount() { clearInterval(this._t); }
+
+  go = (route, extra) => this.setState({ route, dialog: null, ...(extra || {}) });
+  toast = (title, body) => {
+    this.setState({ toast: { title, body } });
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => this.setState({ toast: null }), 3800);
+  };
+  p = (id) => this.state.participants.find((x) => x.id === id);
+
+  pickFile = (kind) => {
+    if (kind === 'bad') {
+      this.setState({ upload: { ...this.state.upload, rejected: { title: 'AKS_notes.pdf was not accepted', body: 'Only .csv and .xlsx files can be submitted. Convert the file and try again.' } } });
+      return;
+    }
+    if (kind === 'big') {
+      this.setState({ upload: { ...this.state.upload, rejected: { title: 'AKS_WEEK31_full.xlsx is 41.2 MB', body: 'The maximum file size is 25 MB. Split the file by reporting week, or contact an administrator.' } } });
+      return;
+    }
+    const u = this.state.upload;
+    const name = u.attempt === 1 ? 'AKS_WEEK31.csv' : 'AKS_WEEK31_corrected.csv';
+    this.setState({ upload: { ...u, stage: 'checking', file: name, rejected: null, progress: 0 } });
+    clearInterval(this._t);
+    this._t = setInterval(() => {
+      const cur = this.state.upload;
+      const next = cur.progress + 10;
+      if (next >= 100) {
+        clearInterval(this._t);
+        const failed = cur.attempt === 1;
+        this.setState({
+          upload: { ...cur, progress: 100, stage: failed ? 'failed' : 'passed' },
+          submissions: [{ p: 'aks', period: 'Jul 2026', file: cur.file, date: '20 Aug 2026, 10:24', uploader: 'Aline Uwase', result: failed ? 'Failed' : 'Passed', errors: failed ? '7' : '—' }, ...this.state.submissions],
+        });
+      } else {
+        this.setState({ upload: { ...cur, progress: next } });
+      }
+    }, 130);
+  };
+
+  renderVals() {
+    const s = this.state;
+    const orgName = this.props.orgName ?? 'RSwitch';
+    const periodLabel = this.props.periodLabel ?? 'July 2026';
+    const showAutoFlagging = this.props.showAutoFlagging ?? true;
+    const userName = 'Aline Uwase';
+    const parts = s.participants;
+    const openIssues = s.issues.filter((i) => i.status === 'Open' || i.status === 'In Progress');
+    const docsWith = (id) => DOCS.filter((d) => d.p === id).map((d) => ({ ...d, status: docStatus(d) }));
+    const allDocs = DOCS.map((d) => ({ ...d, status: docStatus(d) }));
+    const needsAction = allDocs.filter((d) => d.status !== 'On File');
+    const issuesFor = (id) => s.issues.filter((i) => i.p === id);
+    const docSummaryFor = (id) => {
+      const ds = docsWith(id);
+      const bad = ds.filter((d) => d.status !== 'On File').length;
+      return bad === 0 ? 'Complete' : bad + ' to chase';
+    };
+
+    const nav = [
+      { key: 'overview', label: 'Overview', icon: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z', count: '' },
+      { key: 'upload', label: 'Submit file', icon: 'M12 3v12m-5-7 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4', count: '' },
+      { key: 'participants', label: 'Participants', icon: 'M4 2h16v20H4zM9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01', count: String(parts.length) },
+      { key: 'integrations', label: 'Integrations', icon: 'M9 3v6M15 3v6M4 9h16v4a8 8 0 0 1-16 0z', count: String(parts.filter((p) => p.status !== 'Connected').length) },
+      { key: 'compliance', label: 'Documents', icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6', count: String(needsAction.length) },
+      { key: 'issues', label: 'Issues', icon: 'M12 8v4m0 4h.01M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z', count: String(openIssues.length) },
+      { key: 'settings', label: 'Configuration', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.61.65 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z', count: '' },
+    ];
+    const activeNav = s.route === 'profile' ? 'participants' : s.route;
+    const navItems = nav.map((n) => ({
+      label: n.label, icon: n.icon, count: n.count,
+      style: navStyle(activeNav === n.key),
+      countStyle: 'font-family: "Geist Mono", monospace; font-size: 11px; color: #8A8A8A;',
+      go: () => this.go(n.key === 'participants' ? 'participants' : n.key),
+    }));
+
+    const crumbMap = { overview: 'Network overview', upload: 'Submit transaction report', participants: 'Participants', integrations: 'Integrations monitor', compliance: 'Compliance documents', issues: 'Issues', settings: 'Configuration' };
+    const prof = s.route === 'profile' ? this.p(s.pid) : null;
+
+    const attention = [
+      ...parts.filter((p) => p.period.startsWith('Overdue') || p.period === 'Not received').map((p) => ({ participant: p.name, kind: 'Submission', detail: p.period, age: p.period.startsWith('Overdue') ? p.period.replace('Overdue by ', '') : '—', go: () => this.go('profile', { pid: p.id, tab: 'submissions' }) })),
+      ...needsAction.filter((d) => d.status === 'Expired' || d.status === 'Missing').slice(0, 4).map((d) => ({ participant: this.p(d.p).name, kind: 'Document', detail: d.type + ' — ' + d.status, age: d.status === 'Expired' ? 'since ' + d.expiry : '—', go: () => this.go('profile', { pid: d.p, tab: 'docs' }) })),
+      ...openIssues.filter((i) => i.severity === 'Critical').map((i) => ({ participant: this.p(i.p).name, kind: 'Issue', detail: i.title, age: 'due ' + i.due, go: () => this.setState({ dialog: 'issueDetail', detailId: i.id }) })),
+    ];
+
+    const sevCount = (sv) => openIssues.filter((i) => i.severity === sv).length;
+    const statusCount = (st) => parts.filter((p) => p.status === st).length;
+
+    const integrationRows = parts
+      .filter((p) => s.statusFilter === 'All' || p.status === s.statusFilter)
+      .filter((p) => s.fspFilter === 'All types' || p.type === s.fspFilter)
+      .map((p) => ({
+        name: p.name, code: p.code, status: p.status, note: p.note, source: p.source, updated: p.updated + ' · ' + p.by,
+        badge: statusBadge(p.status),
+        go: () => this.go('profile', { pid: p.id, tab: 'overview' }),
+        setStatus: () => this.setState({ dialog: 'status', statusTarget: p.id, statusValue: p.status, statusNote: '' }),
+      }));
+
+    const docRows = (s.docFilter === 'Needs action' ? needsAction : s.docFilter === 'All' ? allDocs : allDocs.filter((d) => d.status === s.docFilter)).map((d) => ({
+      participant: this.p(d.p).name, type: d.type, expiry: d.expiry === '—' ? 'Not supplied' : d.expiry, owner: this.p(d.p).by, status: d.status,
+      badge: docBadge(d.status),
+      action: d.status === 'Missing' ? 'Request' : 'Chase renewal',
+      go: () => this.go('profile', { pid: d.p, tab: 'docs' }),
+      chase: () => this.toast('Renewal chased', d.type + ' for ' + this.p(d.p).name + ' — an issue was raised and the owner notified.'),
+    }));
+
+    const scopeIssues = s.issueScope === 'mine' ? s.issues.filter((i) => i.assignee === userName) : s.issues;
+    const issueRows = scopeIssues
+      .filter((i) => s.issueFilter === 'All' || i.status === s.issueFilter)
+      .map((i) => ({
+        id: i.id, title: i.title, participant: this.p(i.p).name, severity: i.severity, assignee: i.assignee, due: i.due, status: i.status, raised: i.raised,
+        sevBadge: sevBadge(i.severity), badge: issueBadge(i.status),
+        dueStyle: (i.status === 'Open' || i.status === 'In Progress') && (i.due.indexOf('Jul') > -1 || i.due === '21 Aug 2026') ? 'color: #E5595E; font-size: 13px;' : 'color: #525252; font-size: 13px;',
+        go: () => this.setState({ dialog: 'issueDetail', detailId: i.id }),
+      }));
+
+    const detail = s.issues.find((i) => i.id === s.detailId) || null;
+    const u = s.upload;
+    const uParts = this.p(u.pid);
+    const steps = [
+      { label: 'File type and size', at: 10 },
+      { label: 'Header row matches template v2', at: 35 },
+      { label: 'Row-level type and range rules', at: 70 },
+      { label: 'Cross-field and participant checks', at: 95 },
+    ];
+
+    const tmpl = TEMPLATES.find((t) => t.id === s.templateId) || TEMPLATES[0];
+
+    return {
+      orgName, periodLabel, showAutoFlagging, userName,
+      userInitials: 'AU',
+      role: s.role,
+      setRole: (e) => this.setState({ role: e.target.value }),
+      notifCount: String(s.issues.filter((i) => i.assignee === userName && (i.status === 'Open' || i.status === 'In Progress')).length),
+      goMyIssues: () => this.go('issues', { issueScope: 'mine', issueFilter: 'All' }),
+      goHome: () => this.go('overview'),
+      crumb: prof ? prof.name : crumbMap[s.route],
+      navItems,
+
+      isOverview: s.route === 'overview',
+      isParticipants: s.route === 'participants',
+      isProfile: s.route === 'profile',
+      isUpload: s.route === 'upload',
+      isIntegrations: s.route === 'integrations',
+      isCompliance: s.route === 'compliance',
+      isIssues: s.route === 'issues',
+      isSettings: s.route === 'settings',
+
+      kpis: [
+        { label: 'Connected and healthy', value: String(statusCount('Connected')), of: 'of ' + parts.length, note: 'Manually confirmed integration status.' },
+        { label: 'Submissions on time', value: '6', of: 'of 10 expected', note: periodLabel + ' reporting cycle.' },
+        { label: 'Overdue submissions', value: String(parts.filter((p) => p.period.startsWith('Overdue') || p.period === 'Not received').length), of: 'participants', note: 'Flagged by the schedule check.' },
+        { label: 'Documents expiring', value: String(allDocs.filter((d) => d.status === 'Expiring Soon').length), of: 'within 60 days', note: 'Derived from expiry dates.' },
+        { label: 'Documents missing or expired', value: String(allDocs.filter((d) => d.status === 'Missing' || d.status === 'Expired').length), of: 'required items', note: 'Across the full roster.' },
+        { label: 'Open issues', value: String(openIssues.length), of: 'assigned', note: sevCount('Critical') + ' critical, ' + sevCount('High') + ' high.' },
+      ],
+      attention, attentionCount: String(attention.length),
+      severityCounts: ['Critical', 'High', 'Medium', 'Low'].map((sv, i) => ({
+        label: sv, count: String(sevCount(sv)), dot: dot(i === 0 ? 'bad' : i === 1 ? 'solid' : i === 2 ? 'half' : 'hollow'),
+        go: () => this.go('issues', { issueScope: 'all', issueFilter: 'All' }),
+      })),
+      statusCounts: STATUSES.map((st) => ({
+        label: st, count: String(statusCount(st)), dot: dot(st === 'Connected' ? 'solid' : st === 'Degraded' ? 'half' : st === 'Disconnected' ? 'bad' : 'hollow'),
+        go: () => this.go('integrations', { statusFilter: st }),
+      })),
+
+      participantCount: String(parts.length),
+      participantNames: parts.map((p) => p.name),
+      participants: parts.map((p) => ({
+        name: p.name, code: p.code, type: p.type, status: p.status, badge: statusBadge(p.status),
+        lastSubmission: p.period, docSummary: docSummaryFor(p.id), openIssues: String(issuesFor(p.id).filter((i) => i.status === 'Open' || i.status === 'In Progress').length),
+        go: () => this.go('profile', { pid: p.id, tab: 'overview' }),
+      })),
+
+      backToList: () => this.go('participants'),
+      profile: prof ? {
+        name: prof.name, status: prof.status, badge: statusBadge(prof.status),
+        meta: prof.code + ' · ' + prof.type + ' · ' + prof.schedule,
+        statusUpdated: prof.updated + ' by ' + prof.by,
+        statusNote: prof.note, schedule: prof.schedule,
+        periodState: prof.period, attempts: prof.attempts,
+        docSummary: docSummaryFor(prof.id), openIssues: String(issuesFor(prof.id).filter((i) => i.status === 'Open' || i.status === 'In Progress').length) + ' open',
+        contacts: [
+          { name: 'Head of Operations', role: 'Primary reporting contact', email: 'ops@' + prof.code.toLowerCase() + '.rw' },
+          { name: 'Technical Lead', role: 'Integration and file format', email: 'tech@' + prof.code.toLowerCase() + '.rw' },
+          { name: 'Compliance Officer', role: 'Documents and licences', email: 'compliance@' + prof.code.toLowerCase() + '.rw' },
+        ],
+        submissions: s.submissions.filter((x) => x.p === prof.id).map((x) => ({
+          period: x.period, file: x.file, date: x.date, uploader: x.uploader, result: x.result, errors: x.errors,
+          badge: x.result === 'Passed' ? BADGE_SOLID : BADGE_BAD,
+          go: () => x.result === 'Failed' ? this.setState({ route: 'upload', upload: { ...u, pid: prof.id, stage: 'failed', file: x.file, attempt: 1 } }) : this.toast('Ingested file', x.file + ' passed validation in full. ' + x.date + '.'),
+        })),
+        docs: docsWith(prof.id).map((d) => ({ type: d.type, file: d.file, uploaded: d.uploaded, expiry: d.expiry, status: d.status, badge: docBadge(d.status) })),
+        issues: issuesFor(prof.id).map((i) => ({
+          id: i.id, title: i.title, severity: i.severity, assignee: i.assignee, due: i.due, status: i.status,
+          sevBadge: sevBadge(i.severity), badge: issueBadge(i.status),
+          go: () => this.setState({ dialog: 'issueDetail', detailId: i.id }),
+        })),
+      } : null,
+      profileTabs: [['overview', 'Overview'], ['submissions', 'Submissions'], ['docs', 'Documents'], ['issues', 'Issues']].map(([k, label]) => ({
+        label, style: tabStyle(s.tab === k), go: () => this.setState({ tab: k }),
+      })),
+      profileOverview: s.tab === 'overview',
+      profileSubs: s.tab === 'submissions',
+      profileDocs: s.tab === 'docs',
+      profileIssues: s.tab === 'issues',
+      openStatus: () => this.setState({ dialog: 'status', statusTarget: s.pid, statusValue: prof ? prof.status : 'Connected', statusNote: '' }),
+      openIssue: () => this.setState({ dialog: 'issue', draft: { ...s.draft, participant: prof ? prof.name : parts[0].name } }),
+      goUpload: () => this.setState({ route: 'upload', upload: { stage: 'idle', pid: s.pid || 'aks', file: null, attempt: 1, rejected: null, progress: 0 } }),
+      uploadDoc: () => this.toast('Document uploaded', 'Status will be derived from the expiry date on the file.'),
+      goTemplates: () => this.go('settings', { settingsTab: 'templates' }),
+
+      upload: {
+        participantName: uParts.name,
+        isIdle: u.stage === 'idle',
+        isChecking: u.stage === 'checking',
+        isFailed: u.stage === 'failed',
+        isPassed: u.stage === 'passed',
+        fileName: u.file || '—',
+        attempt: String(u.attempt),
+        rejected: !!u.rejected,
+        rejectTitle: u.rejected ? u.rejected.title : '',
+        rejectBody: u.rejected ? u.rejected.body : '',
+        candidates: [
+          { name: u.attempt === 1 ? 'AKS_WEEK31.csv' : 'AKS_WEEK31_corrected.csv', style: 'height: 36px; padding: 0 14px; border: 1px solid #000; border-radius: 4px; background: #000; color: #fff; cursor: pointer;', pick: () => this.pickFile('ok') },
+          { name: 'AKS_notes.pdf', style: 'height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;', pick: () => this.pickFile('bad') },
+          { name: 'AKS_WEEK31_full.xlsx (41 MB)', style: 'height: 36px; padding: 0 14px; border: 1px solid #E4E4E4; border-radius: 4px; background: #fff; cursor: pointer;', pick: () => this.pickFile('big') },
+        ],
+        progressLabel: u.progress + '%',
+        progressStyle: 'height: 100%; width: ' + u.progress + '%; background: #000; transition: width 120ms linear;',
+        steps: steps.map((st) => ({
+          label: st.label,
+          dot: dot(u.progress >= st.at ? 'solid' : 'hollow'),
+          text: u.progress >= st.at ? 'color: #000;' : 'color: #8A8A8A;',
+        })),
+        errors: ERRORS,
+        errorCount: String(ERRORS.length),
+        errorRows: '5',
+        failSummary: ERRORS.length + ' rule violations were found in ' + (u.file || 'the file') + '.',
+        passSummary: 'All 4,318 rows passed the ' + tmpl.name + ' template. The failed attempt stays in history and this entry is linked to the same reporting period.',
+        rowCount: '4,318',
+        linked: 'Attempt 2 of 2 — linked to attempt 1 (failed, 20 Aug 2026)',
+        templateName: 'Microfinance — weekly',
+        templateVersion: '2',
+        templateCols: s.templateCols.map((c) => ({ name: c.name, type: c.type })),
+        downloadReport: () => this.toast('Error report downloaded', 'AKS_WEEK31_errors.xlsx — 7 rows, one per violation.'),
+        reupload: () => this.setState({ upload: { ...u, stage: 'idle', file: null, attempt: 2, rejected: null, progress: 0 } }),
+        goHistory: () => this.go('profile', { pid: u.pid, tab: 'submissions' }),
+        reset: () => this.setState({ upload: { stage: 'idle', pid: u.pid, file: null, attempt: 1, rejected: null, progress: 0 } }),
+      },
+
+      statusFilters: ['All'].concat(STATUSES).map((f) => ({
+        label: f === 'All' ? 'All statuses' : f, style: chip(s.statusFilter === f), go: () => this.setState({ statusFilter: f }),
+      })),
+      fspTypes: ['All types'].concat(Array.from(new Set(parts.map((p) => p.type)))),
+      fspFilter: s.fspFilter,
+      setFspFilter: (e) => this.setState({ fspFilter: e.target.value }),
+      integrationRows,
+      scheduleCheckTime: 'today at 06:00',
+      autoFlagged: String(parts.filter((p) => p.source === 'Schedule check').length),
+
+      docFilters: ['Needs action', 'Expiring Soon', 'Expired', 'Missing', 'All'].map((f) => ({
+        label: f, style: chip(s.docFilter === f), go: () => this.setState({ docFilter: f }),
+      })),
+      rosterDocs: docRows,
+
+      issueScopes: [['all', 'All issues'], ['mine', 'Assigned to me']].map(([k, label]) => ({
+        label, style: tabStyle(s.issueScope === k), go: () => this.setState({ issueScope: k }),
+      })),
+      issueFilters: ['All', 'Open', 'In Progress', 'Resolved', 'Closed'].map((f) => ({
+        label: f, style: chip(s.issueFilter === f), go: () => this.setState({ issueFilter: f }),
+      })),
+      issueRows,
+      issuesEmpty: issueRows.length === 0,
+
+      settingsTabs: [['templates', 'FSP file templates'], ['docs', 'Required document types']].map(([k, label]) => ({
+        label, style: tabStyle(s.settingsTab === k), go: () => this.setState({ settingsTab: k }),
+      })),
+      settingsIsTemplates: s.settingsTab === 'templates',
+      settingsIsDocTypes: s.settingsTab === 'docs',
+      templateList: TEMPLATES.map((t) => ({
+        name: t.name, meta: t.meta,
+        style: 'display: flex; flex-direction: column; gap: 2px; align-items: flex-start; width: 100%; text-align: left; padding: 12px 16px; border: 0; border-bottom: 1px solid #F0F0F0; cursor: pointer; background: ' + (s.templateId === t.id ? '#F4F4F4' : '#fff') + ';',
+        go: () => this.setState({ templateId: t.id }),
+      })),
+      activeTemplate: {
+        name: tmpl.name, meta: tmpl.meta, applies: tmpl.applies,
+        columns: s.templateCols.map((c, idx) => ({
+          name: c.name, type: c.type, rule: c.rule, required: c.required,
+          reqStyle: 'height: 22px; padding: 0 8px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; ' + (c.required === 'Required' ? 'border: 1px solid #000; background: #000; color: #fff;' : 'border: 1px solid #EBEBEB; background: #F4F4F4; color: #525252;'),
+          toggle: () => {
+            const next = s.templateCols.map((x, i) => i === idx ? { ...x, required: x.required === 'Required' ? 'Optional' : 'Required' } : x);
+            this.setState({ templateCols: next });
+          },
+        })),
+      },
+      addColumn: () => this.setState({ templateCols: s.templateCols.concat([{ name: 'NEW_COLUMN_' + (s.templateCols.length + 1), type: 'string(32)', rule: 'No rule set', required: 'Optional' }]) }),
+      publishTemplate: () => this.toast('Template published', tmpl.name + ' is now v' + (parseInt(tmpl.meta.slice(1), 10) + 1) + '. Files already ingested are unaffected.'),
+      docTypes: s.docTypes.map((d, idx) => ({
+        name: d.name, renewal: d.renewal, warn: d.warn, onFile: d.onFile, required: d.required,
+        reqStyle: 'height: 22px; padding: 0 8px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; ' + (d.required === 'Required' ? 'border: 1px solid #000; background: #000; color: #fff;' : 'border: 1px solid #EBEBEB; background: #F4F4F4; color: #525252;'),
+        toggle: () => this.setState({ docTypes: s.docTypes.map((x, i) => i === idx ? { ...x, required: x.required === 'Required' ? 'Optional' : 'Required' } : x) }),
+      })),
+      addDocType: () => this.setState({ docTypes: s.docTypes.concat([{ name: 'New document type', renewal: 'Not set', warn: '—', onFile: '0 / 10', required: 'Optional' }]) }),
+
+      dialogOpen: !!s.dialog,
+      dialogBoxStyle: 'width: ' + (s.dialog === 'issue' || s.dialog === 'issueDetail' ? '600px' : '480px') + '; max-width: calc(100vw - 48px); max-height: calc(100vh - 64px); overflow-y: auto; background: #fff; border: 1px solid #E4E4E4; border-radius: 8px;',
+      isStatusDialog: s.dialog === 'status',
+      isIssueDialog: s.dialog === 'issue',
+      isIssueDetail: s.dialog === 'issueDetail',
+      isExportDialog: s.dialog === 'export',
+      closeDialog: () => this.setState({ dialog: null }),
+      statusTargetName: s.statusTarget ? this.p(s.statusTarget).name : '',
+      statusOptions: STATUSES.map((st) => ({ label: st, style: chip(s.statusValue === st), pick: () => this.setState({ statusValue: st }) })),
+      statusNote: s.statusNote,
+      setStatusNote: (e) => this.setState({ statusNote: e.target.value }),
+      nowLabel: '20 Aug 2026, 10:31',
+      saveStatusStyle: 'height: 36px; padding: 0 14px; border-radius: 4px; cursor: ' + (s.statusNote.trim() ? 'pointer' : 'not-allowed') + '; border: 1px solid #000; background: #000; color: #fff; opacity: ' + (s.statusNote.trim() ? '1' : '0.5') + ';',
+      saveStatus: () => {
+        if (!s.statusNote.trim()) { this.toast('A note is required', 'Integration status cannot change without a note explaining why.'); return; }
+        this.setState({
+          participants: parts.map((p) => p.id === s.statusTarget ? { ...p, status: s.statusValue, note: s.statusNote.trim(), source: 'Manual', updated: '20 Aug 2026, 10:31', by: userName } : p),
+          dialog: null,
+        });
+        this.toast('Status updated', this.p(s.statusTarget).name + ' is now ' + s.statusValue + '. Change recorded against ' + userName + '.');
+      },
+
+      draft: s.draft,
+      people: PEOPLE,
+      setDraftParticipant: (e) => this.setState({ draft: { ...s.draft, participant: e.target.value } }),
+      setDraftDesc: (e) => this.setState({ draft: { ...s.draft, desc: e.target.value } }),
+      setDraftSeverity: (e) => this.setState({ draft: { ...s.draft, severity: e.target.value } }),
+      setDraftDue: (e) => this.setState({ draft: { ...s.draft, due: e.target.value } }),
+      setDraftAssignee: (e) => this.setState({ draft: { ...s.draft, assignee: e.target.value } }),
+      saveIssueStyle: 'height: 36px; padding: 0 14px; border-radius: 4px; cursor: ' + (s.draft.desc.trim() ? 'pointer' : 'not-allowed') + '; border: 1px solid #000; background: #000; color: #fff; opacity: ' + (s.draft.desc.trim() ? '1' : '0.5') + ';',
+      saveIssue: () => {
+        if (!s.draft.desc.trim()) { this.toast('Description required', 'Describe what needs following up before creating the issue.'); return; }
+        const target = parts.find((p) => p.name === s.draft.participant) || parts[0];
+        const id = 'RDIP-' + (127 + s.issues.filter((i) => i.id.startsWith('RDIP-1')).length - 7);
+        const nid = 'RDIP-' + (127 + (s.issues.length - 8));
+        this.setState({
+          issues: [{ id: nid, p: target.id, title: s.draft.desc.trim(), severity: s.draft.severity, assignee: s.draft.assignee, due: s.draft.due, status: 'Open', raised: '20 Aug 2026', raisedBy: userName, activity: [{ when: '20 Aug', text: userName + ' raised the issue and assigned it to ' + s.draft.assignee + '.' }] }].concat(s.issues),
+          dialog: null,
+          draft: { ...s.draft, desc: '' },
+        });
+        this.toast('Issue created', nid + ' assigned to ' + s.draft.assignee + '. They have been notified.');
+      },
+
+      detail: detail ? {
+        id: detail.id, title: detail.title, severity: detail.severity, sevBadge: sevBadge(detail.severity),
+        participant: this.p(detail.p).name, due: detail.due, raised: detail.raised, raisedBy: detail.raisedBy,
+        assignee: detail.assignee, activity: detail.activity,
+      } : null,
+      issueStatusOptions: ['Open', 'In Progress', 'Resolved', 'Closed'].map((st) => ({
+        label: st, style: chip(detail && detail.status === st),
+        pick: () => {
+          this.setState({ issues: s.issues.map((i) => i.id === s.detailId ? { ...i, status: st, activity: i.activity.concat([{ when: '20 Aug', text: 'Status changed to ' + st + ' by ' + userName + '.' }]) } : i) });
+          this.toast('Issue ' + s.detailId + ' updated', 'Status is now ' + st + '. ' + (detail ? detail.assignee : '') + ' was notified.');
+        },
+      })),
+      reassign: (e) => {
+        const who = e.target.value;
+        this.setState({ issues: s.issues.map((i) => i.id === s.detailId ? { ...i, assignee: who, activity: i.activity.concat([{ when: '20 Aug', text: 'Reassigned to ' + who + '.' }]) } : i) });
+        this.toast('Issue reassigned', s.detailId + ' is now owned by ' + who + '.');
+      },
+      goParticipantFromIssue: () => detail ? this.go('profile', { pid: detail.p, tab: 'issues' }) : null,
+
+      openExport: () => this.setState({ dialog: 'export' }),
+      exportDraft: s.exportDraft,
+      setExportReport: (e) => this.setState({ exportDraft: { ...s.exportDraft, report: e.target.value } }),
+      setExportParticipant: (e) => this.setState({ exportDraft: { ...s.exportDraft, participant: e.target.value } }),
+      setExportFrom: (e) => this.setState({ exportDraft: { ...s.exportDraft, from: e.target.value } }),
+      setExportTo: (e) => this.setState({ exportDraft: { ...s.exportDraft, to: e.target.value } }),
+      exportFormats: ['PDF', 'Excel'].map((f) => ({ label: f, style: chip(s.exportDraft.format === f), pick: () => this.setState({ exportDraft: { ...s.exportDraft, format: f } }) })),
+      runExport: () => {
+        this.setState({ dialog: null });
+        this.toast('Export ready', s.exportDraft.report + ' · ' + s.exportDraft.participant + ' · ' + s.exportDraft.format + ' downloaded.');
+      },
+
+      toast: !!s.toast,
+      toastTitle: s.toast ? s.toast.title : '',
+      toastBody: s.toast ? s.toast.body : '',
+    };
+  }
+}
+</script>
+</body>
+</html>

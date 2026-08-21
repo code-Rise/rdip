@@ -75,7 +75,9 @@ function ComplianceRoute() {
                 {byId.get(d.participant_id)?.name ?? d.participant_id}
               </td>
               <td className="px-3 py-3.5">{d.doc_type}</td>
-              <td className="px-3 py-3.5 text-ink-muted">{d.expiry_date ?? "No expiry"}</td>
+              <td className="px-3 py-3.5 text-ink-muted">
+                {d.status === "Missing" ? "—" : d.expiry_date ?? "No expiry"}
+              </td>
               <td className="px-14 py-3.5 text-right">
                 <StatusBadge value={d.status} />
               </td>

@@ -5,6 +5,7 @@ from sqlmodel import Session, select
 
 from app.core.security import get_current_user
 from app.db import get_session
+from app.models.integration import Integration
 from app.models.participant import Participant
 from app.models.user import User
 
@@ -30,6 +31,10 @@ def create_participant(
     session.add(participant)
     session.commit()
     session.refresh(participant)
+    # Every participant gets exactly one Integration row to monitor — never
+    # derived from or confused with is_active.
+    session.add(Integration(participant_id=participant.id))
+    session.commit()
     return participant
 
 

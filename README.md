@@ -22,9 +22,13 @@ separate, smaller coordination project, not a module here.
 docker compose up
 ```
 
-- Frontend: http://localhost:5173
-- Backend API docs: http://localhost:8000/docs
-- MinIO console: http://localhost:9001
+- Frontend: http://localhost:5183
+- Backend API docs: http://localhost:8010/docs
+- MinIO console: http://localhost:9003
+
+Ports are non-default (5183/8010/9002-9003) to avoid clashing with other
+projects' containers already running on this machine — change them freely
+in `docker-compose.yml` if that's not a concern in your environment.
 
 A default admin user is seeded on first backend startup:
 `admin@rswitch.rw` / `changeme123`.

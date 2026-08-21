@@ -198,7 +198,7 @@ function ParticipantProfile() {
                     {row.document?.filename ?? "—"}
                   </td>
                   <td className="px-3 py-3.5 text-ink-muted">
-                    {row.document?.expiry_date ?? "No expiry"}
+                    {row.document ? row.document.expiry_date ?? "No expiry" : "—"}
                   </td>
                   <td className="px-14 py-3.5 text-right">
                     <StatusBadge value={row.status} />

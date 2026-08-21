@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { ROLES, type Role } from "@/lib/roles";
 
-type Ctx = { role: Role; setRole: (r: Role) => void; roleLabel: string; scope: string };
+type Ctx = { role: Role; setRole: (r: Role) => void; roleLabel: string };
 const RoleCtx = createContext<Ctx | null>(null);
 
 export function RoleProvider({ children }: { children: ReactNode }) {
@@ -19,9 +19,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
 
   const meta = ROLES.find((r) => r.id === role) || ROLES[0];
   return (
-    <RoleCtx.Provider value={{ role, setRole, roleLabel: meta.label, scope: meta.scope }}>
-      {children}
-    </RoleCtx.Provider>
+    <RoleCtx.Provider value={{ role, setRole, roleLabel: meta.label }}>{children}</RoleCtx.Provider>
   );
 }
 

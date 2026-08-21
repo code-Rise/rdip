@@ -1,223 +1,47 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap");
 @import "tailwindcss";
 @source "../src";
-@import "tw-animate-css";
-
-/* Safelist dynamic status classes used via runtime template strings */
-@source inline("bg-ok bg-ok-bg text-ok bg-warn bg-warn-bg text-warn bg-fail bg-fail-bg text-fail bg-info bg-info-bg text-info bg-neutral bg-neutral-bg text-neutral bg-ai bg-ai-bg text-ai");
-
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
-
-@custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono:    "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
 
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
-  --radius-xl: 12px;
 
-  /* shadcn/Radix */
-  --color-background:          var(--background);
-  --color-foreground:          var(--foreground);
-  --color-card:                var(--card);
-  --color-card-foreground:     var(--card-foreground);
-  --color-popover:             var(--popover);
-  --color-popover-foreground:  var(--popover-foreground);
-  --color-primary:             var(--primary);
-  --color-primary-foreground:  var(--primary-foreground);
-  --color-secondary:           var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted:               var(--muted);
-  --color-muted-foreground:    var(--muted-foreground);
-  --color-accent:              var(--accent);
-  --color-accent-foreground:   var(--accent-foreground);
-  --color-destructive:         var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border:              var(--border);
-  --color-input:               var(--input);
-  --color-ring:                var(--ring);
+  --color-paper: #fcfcfc;
+  --color-ink: #000000;
+  --color-ink-muted: #525252;
+  --color-border: #e4e4e4;
+  --color-border-soft: #f0f0f0;
+  --color-hover: #fafafa;
+  --color-hover-strong: #f4f4f4;
 
-  /* RDIP Design System Custom Theme Tokens */
-  --color-rdip-teal:         #168FA8;
-  --color-rdip-teal-dark:    #0F6F83;
-  --color-rdip-teal-light:   #E7F5F8;
-  --color-rdip-navy:         #172033;
-  --color-rdip-slate:        #526174;
-  --color-rdip-muted:        #7B8798;
-  --color-rdip-bg:           #F4F7F9;
-  --color-rdip-card:         #FFFFFF;
-  --color-rdip-border:       #DCE3E8;
-
-  --color-rdip-success:      #16A979;
-  --color-rdip-success-bg:   #E8F7F1;
-  --color-rdip-warning:      #D97706;
-  --color-rdip-warning-bg:   #FFF3DF;
-  --color-rdip-danger:       #DC3154;
-  --color-rdip-danger-bg:    #FDECEF;
-}
-
-/* ===========================
-   RDIP DESIGN SYSTEM (SPEC v2.0)
-   Financial Intelligence Platform Design System
-   =========================== */
-:root {
-  /* Primary Teal Palette */
-  --primary-50:  #E7F5F8;
-  --primary-100: #CDECF1;
-  --primary-500: #168FA8;
-  --primary-700: #0F6F83;
-  --primary-900: #073B4C;
-
-  /* Text Colors */
-  --ink:         #172033; /* Deep Navy */
-  --ink-sec:     #526174; /* Slate */
-  --ink-muted:   #7B8798; /* Muted Text */
-
-  /* Surface & Background */
-  --paper:       #F4F7F9; /* Cool Gray Application BG */
-  --surface:     #FFFFFF; /* Pure White Card */
-  --border:      #DCE3E8; /* Soft Border */
-
-  /* Status Colors */
-  --ok:          #16A979;
-  --ok-bg:       #E8F7F1;
-  --warn:        #D97706;
-  --warn-bg:     #FFF3DF;
-  --fail:        #DC3154;
-  --fail-bg:     #FDECEF;
-  --info:        #168FA8;
-  --info-bg:     #E7F5F8;
-
-  /* Component Mappings */
-  --background:              #F4F7F9;
-  --foreground:              #172033;
-  --card:                    #FFFFFF;
-  --card-foreground:         #172033;
-  --popover:                 #FFFFFF;
-  --popover-foreground:      #172033;
-  --primary:                 #168FA8;
-  --primary-foreground:      #FFFFFF;
-  --secondary:               #E7F5F8;
-  --secondary-foreground:    #172033;
-  --muted:                   #F4F7F9;
-  --muted-foreground:        #7B8798;
-  --destructive:             #DC3154;
-  --destructive-foreground:  #FFFFFF;
-  --ring:                    #168FA8;
-  --radius:                  0.75rem;
+  --color-bad: #e5595e;
 }
 
 @layer base {
-  * { border-color: var(--border); }
-
-  html, body {
-    background-color: var(--paper);
-    color: var(--ink);
+  html,
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4 {
-    font-family: var(--font-sans);
-    letter-spacing: -0.015em;
-    color: var(--ink);
-  }
-
-  .font-mono, code, kbd {
-    font-family: var(--font-mono);
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
 
   :focus-visible {
-    outline: 2px solid var(--primary-500);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
-    border-radius: 4px;
   }
-
-  /* Tabular numbers for financial data */
-  .tabular { font-variant-numeric: tabular-nums; }
 }
-
-/* ==========================================================================
-   CUSTOM ULTRA-SLEEK SCROLLBAR DESIGN SYSTEM
-   ========================================================================== */
-
-/* Global WebKit Scrollbar Styling */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(22, 143, 168, 0.35);
-  border-radius: 9999px;
-  border: 1.5px solid transparent;
-  background-clip: padding-box;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(22, 143, 168, 0.75);
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-::-webkit-scrollbar-thumb:active {
-  background: rgba(15, 111, 131, 0.95);
-}
-
-/* Firefox Custom Scrollbar */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(22, 143, 168, 0.4) transparent;
-}
-
-/* Dark Mode Scrollbar Styling */
-:is(.dark *) ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-:is(.dark *) ::-webkit-scrollbar-thumb:hover {
-  background: rgba(86, 180, 211, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-:is(.dark *) {
-  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-}
-
-/* Custom Scrollbar Utility Classes */
-.scrollbar-thin::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-
-.scrollbar-none {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
-}
-
-/* Data visualization color utilities */
-@utility chart-1 { color: #168FA8; }
-@utility chart-2 { color: #16A979; }
-@utility chart-3 { color: #0F6F83; }
-@utility chart-4 { color: #D97706; }
-@utility chart-5 { color: #DC3154; }

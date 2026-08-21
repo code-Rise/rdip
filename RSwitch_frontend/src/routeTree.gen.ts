@@ -9,28 +9,19 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UsersRouteImport } from './routes/users'
+import { Route as UploadRouteImport } from './routes/upload'
 import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as ReportsRouteImport } from './routes/reports'
-import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as PipelinesRouteImport } from './routes/pipelines'
-import { Route as Participant360RouteImport } from './routes/participant-360'
+import { Route as ParticipantsRouteImport } from './routes/participants'
 import { Route as ParticipantRouteImport } from './routes/participant'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as MappingRouteImport } from './routes/mapping'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as IssuesRouteImport } from './routes/issues'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
-import { Route as InclusionRouteImport } from './routes/inclusion'
-import { Route as GovernanceRouteImport } from './routes/governance'
-import { Route as FraudRouteImport } from './routes/fraud'
-import { Route as CreditRiskRouteImport } from './routes/credit-risk'
 import { Route as ComplianceRouteImport } from './routes/compliance'
-import { Route as AiRouteImport } from './routes/ai'
 import { Route as IndexRouteImport } from './routes/index'
 
-const UsersRoute = UsersRouteImport.update({
-  id: '/users',
-  path: '/users',
+const UploadRoute = UploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -38,24 +29,9 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ReportsRoute = ReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfileRoute = ProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PipelinesRoute = PipelinesRouteImport.update({
-  id: '/pipelines',
-  path: '/pipelines',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Participant360Route = Participant360RouteImport.update({
-  id: '/participant-360',
-  path: '/participant-360',
+const ParticipantsRoute = ParticipantsRouteImport.update({
+  id: '/participants',
+  path: '/participants',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ParticipantRoute = ParticipantRouteImport.update({
@@ -63,19 +39,14 @@ const ParticipantRoute = ParticipantRouteImport.update({
   path: '/participant',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MappingRoute = MappingRouteImport.update({
-  id: '/mapping',
-  path: '/mapping',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IssuesRoute = IssuesRouteImport.update({
+  id: '/issues',
+  path: '/issues',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IntegrationsRoute = IntegrationsRouteImport.update({
@@ -83,34 +54,9 @@ const IntegrationsRoute = IntegrationsRouteImport.update({
   path: '/integrations',
   getParentRoute: () => rootRouteImport,
 } as any)
-const InclusionRoute = InclusionRouteImport.update({
-  id: '/inclusion',
-  path: '/inclusion',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GovernanceRoute = GovernanceRouteImport.update({
-  id: '/governance',
-  path: '/governance',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FraudRoute = FraudRouteImport.update({
-  id: '/fraud',
-  path: '/fraud',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CreditRiskRoute = CreditRiskRouteImport.update({
-  id: '/credit-risk',
-  path: '/credit-risk',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ComplianceRoute = ComplianceRouteImport.update({
   id: '/compliance',
   path: '/compliance',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AiRoute = AiRouteImport.update({
-  id: '/ai',
-  path: '/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -121,156 +67,93 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/ai': typeof AiRoute
   '/compliance': typeof ComplianceRoute
-  '/credit-risk': typeof CreditRiskRoute
-  '/fraud': typeof FraudRoute
-  '/governance': typeof GovernanceRoute
-  '/inclusion': typeof InclusionRoute
   '/integrations': typeof IntegrationsRoute
+  '/issues': typeof IssuesRoute
   '/login': typeof LoginRoute
-  '/mapping': typeof MappingRoute
-  '/onboarding': typeof OnboardingRoute
   '/participant': typeof ParticipantRoute
-  '/participant-360': typeof Participant360Route
-  '/pipelines': typeof PipelinesRoute
-  '/profile': typeof ProfileRoute
-  '/reports': typeof ReportsRoute
+  '/participants': typeof ParticipantsRoute
   '/settings': typeof SettingsRoute
-  '/users': typeof UsersRoute
+  '/upload': typeof UploadRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/ai': typeof AiRoute
   '/compliance': typeof ComplianceRoute
-  '/credit-risk': typeof CreditRiskRoute
-  '/fraud': typeof FraudRoute
-  '/governance': typeof GovernanceRoute
-  '/inclusion': typeof InclusionRoute
   '/integrations': typeof IntegrationsRoute
+  '/issues': typeof IssuesRoute
   '/login': typeof LoginRoute
-  '/mapping': typeof MappingRoute
-  '/onboarding': typeof OnboardingRoute
   '/participant': typeof ParticipantRoute
-  '/participant-360': typeof Participant360Route
-  '/pipelines': typeof PipelinesRoute
-  '/profile': typeof ProfileRoute
-  '/reports': typeof ReportsRoute
+  '/participants': typeof ParticipantsRoute
   '/settings': typeof SettingsRoute
-  '/users': typeof UsersRoute
+  '/upload': typeof UploadRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/ai': typeof AiRoute
   '/compliance': typeof ComplianceRoute
-  '/credit-risk': typeof CreditRiskRoute
-  '/fraud': typeof FraudRoute
-  '/governance': typeof GovernanceRoute
-  '/inclusion': typeof InclusionRoute
   '/integrations': typeof IntegrationsRoute
+  '/issues': typeof IssuesRoute
   '/login': typeof LoginRoute
-  '/mapping': typeof MappingRoute
-  '/onboarding': typeof OnboardingRoute
   '/participant': typeof ParticipantRoute
-  '/participant-360': typeof Participant360Route
-  '/pipelines': typeof PipelinesRoute
-  '/profile': typeof ProfileRoute
-  '/reports': typeof ReportsRoute
+  '/participants': typeof ParticipantsRoute
   '/settings': typeof SettingsRoute
-  '/users': typeof UsersRoute
+  '/upload': typeof UploadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/ai'
     | '/compliance'
-    | '/credit-risk'
-    | '/fraud'
-    | '/governance'
-    | '/inclusion'
     | '/integrations'
+    | '/issues'
     | '/login'
-    | '/mapping'
-    | '/onboarding'
     | '/participant'
-    | '/participant-360'
-    | '/pipelines'
-    | '/profile'
-    | '/reports'
+    | '/participants'
     | '/settings'
-    | '/users'
+    | '/upload'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/ai'
     | '/compliance'
-    | '/credit-risk'
-    | '/fraud'
-    | '/governance'
-    | '/inclusion'
     | '/integrations'
+    | '/issues'
     | '/login'
-    | '/mapping'
-    | '/onboarding'
     | '/participant'
-    | '/participant-360'
-    | '/pipelines'
-    | '/profile'
-    | '/reports'
+    | '/participants'
     | '/settings'
-    | '/users'
+    | '/upload'
   id:
     | '__root__'
     | '/'
-    | '/ai'
     | '/compliance'
-    | '/credit-risk'
-    | '/fraud'
-    | '/governance'
-    | '/inclusion'
     | '/integrations'
+    | '/issues'
     | '/login'
-    | '/mapping'
-    | '/onboarding'
     | '/participant'
-    | '/participant-360'
-    | '/pipelines'
-    | '/profile'
-    | '/reports'
+    | '/participants'
     | '/settings'
-    | '/users'
+    | '/upload'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AiRoute: typeof AiRoute
   ComplianceRoute: typeof ComplianceRoute
-  CreditRiskRoute: typeof CreditRiskRoute
-  FraudRoute: typeof FraudRoute
-  GovernanceRoute: typeof GovernanceRoute
-  InclusionRoute: typeof InclusionRoute
   IntegrationsRoute: typeof IntegrationsRoute
+  IssuesRoute: typeof IssuesRoute
   LoginRoute: typeof LoginRoute
-  MappingRoute: typeof MappingRoute
-  OnboardingRoute: typeof OnboardingRoute
   ParticipantRoute: typeof ParticipantRoute
-  Participant360Route: typeof Participant360Route
-  PipelinesRoute: typeof PipelinesRoute
-  ProfileRoute: typeof ProfileRoute
-  ReportsRoute: typeof ReportsRoute
+  ParticipantsRoute: typeof ParticipantsRoute
   SettingsRoute: typeof SettingsRoute
-  UsersRoute: typeof UsersRoute
+  UploadRoute: typeof UploadRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/users': {
-      id: '/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof UsersRouteImport
+    '/upload': {
+      id: '/upload'
+      path: '/upload'
+      fullPath: '/upload'
+      preLoaderRoute: typeof UploadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -280,32 +163,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/reports': {
-      id: '/reports'
-      path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof ReportsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profile': {
-      id: '/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pipelines': {
-      id: '/pipelines'
-      path: '/pipelines'
-      fullPath: '/pipelines'
-      preLoaderRoute: typeof PipelinesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/participant-360': {
-      id: '/participant-360'
-      path: '/participant-360'
-      fullPath: '/participant-360'
-      preLoaderRoute: typeof Participant360RouteImport
+    '/participants': {
+      id: '/participants'
+      path: '/participants'
+      fullPath: '/participants'
+      preLoaderRoute: typeof ParticipantsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/participant': {
@@ -315,25 +177,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ParticipantRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mapping': {
-      id: '/mapping'
-      path: '/mapping'
-      fullPath: '/mapping'
-      preLoaderRoute: typeof MappingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/issues': {
+      id: '/issues'
+      path: '/issues'
+      fullPath: '/issues'
+      preLoaderRoute: typeof IssuesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/integrations': {
@@ -343,46 +198,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IntegrationsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/inclusion': {
-      id: '/inclusion'
-      path: '/inclusion'
-      fullPath: '/inclusion'
-      preLoaderRoute: typeof InclusionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/governance': {
-      id: '/governance'
-      path: '/governance'
-      fullPath: '/governance'
-      preLoaderRoute: typeof GovernanceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fraud': {
-      id: '/fraud'
-      path: '/fraud'
-      fullPath: '/fraud'
-      preLoaderRoute: typeof FraudRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/credit-risk': {
-      id: '/credit-risk'
-      path: '/credit-risk'
-      fullPath: '/credit-risk'
-      preLoaderRoute: typeof CreditRiskRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/compliance': {
       id: '/compliance'
       path: '/compliance'
       fullPath: '/compliance'
       preLoaderRoute: typeof ComplianceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ai': {
-      id: '/ai'
-      path: '/ai'
-      fullPath: '/ai'
-      preLoaderRoute: typeof AiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -397,23 +217,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AiRoute: AiRoute,
   ComplianceRoute: ComplianceRoute,
-  CreditRiskRoute: CreditRiskRoute,
-  FraudRoute: FraudRoute,
-  GovernanceRoute: GovernanceRoute,
-  InclusionRoute: InclusionRoute,
   IntegrationsRoute: IntegrationsRoute,
+  IssuesRoute: IssuesRoute,
   LoginRoute: LoginRoute,
-  MappingRoute: MappingRoute,
-  OnboardingRoute: OnboardingRoute,
   ParticipantRoute: ParticipantRoute,
-  Participant360Route: Participant360Route,
-  PipelinesRoute: PipelinesRoute,
-  ProfileRoute: ProfileRoute,
-  ReportsRoute: ReportsRoute,
+  ParticipantsRoute: ParticipantsRoute,
   SettingsRoute: SettingsRoute,
-  UsersRoute: UsersRoute,
+  UploadRoute: UploadRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

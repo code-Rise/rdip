@@ -1,64 +1,33 @@
-export type Role =
-  | "compliance"
-  | "business"
-  | "technical";
+export type Role = "compliance" | "business" | "board" | "technical";
 
-export type Capability = "M" | "V" | "Vm" | "X"; // manage, view, view-masked, hidden
+export type Capability = "M" | "V" | "X"; // manage, view, hidden
 
-export const ROLES: { id: Role; label: string; scope: string; description: string }[] = [
-  {
-    id: "compliance",
-    label: "Compliance User",
-    scope: "Compliance & Incidents",
-    description: "Monitors participant compliance, deadlines, incidents, and remediation actions",
-  },
-  {
-    id: "business",
-    label: "Business User",
-    scope: "Analytics & Governance",
-    description: "Reviews reports, financial inclusion analytics, governance records, and AI insights",
-  },
-  {
-    id: "technical",
-    label: "Technical / Admin User",
-    scope: "Integrations & Admin",
-    description: "Manages integrations, pipelines, data mappings, system settings, and user accounts",
-  },
+export const ROLES: { id: Role; label: string }[] = [
+  { id: "compliance", label: "Compliance" },
+  { id: "business", label: "Business" },
+  { id: "board", label: "Board" },
+  { id: "technical", label: "Technical / Admin" },
 ];
 
 export type ModuleKey =
-  | "dashboard"
+  | "overview"
+  | "upload"
+  | "participants"
   | "integrations"
-  | "mapping"
-  | "pipelines"
-  | "customer360"
-  | "participant360"
-  | "governance"
   | "compliance"
-  | "ai"
-  | "inclusion"
-  | "reports"
-  | "users"
+  | "issues"
   | "settings";
 
-// SRS Permission Matrix (§4.2 & §12.1)
 export const CAPS: Record<ModuleKey, Record<Role, Capability>> = {
-  dashboard:      { compliance: "V", business: "V", technical: "V" },
-  integrations:   { compliance: "V", business: "V", technical: "M" },
-  mapping:        { compliance: "V", business: "X", technical: "M" },
-  pipelines:      { compliance: "V", business: "V", technical: "M" },
-  customer360:    { compliance: "V", business: "V", technical: "V" },
-  participant360: { compliance: "V", business: "V", technical: "V" },
-  governance:     { compliance: "M", business: "V", technical: "V" },
-  compliance:     { compliance: "M", business: "V", technical: "V" },
-  ai:             { compliance: "V", business: "M", technical: "V" },
-  inclusion:      { compliance: "V", business: "M", technical: "V" },
-  reports:        { compliance: "M", business: "M", technical: "V" },
-  users:          { compliance: "X", business: "X", technical: "M" },
-  settings:       { compliance: "X", business: "V", technical: "M" },
+  overview: { compliance: "V", business: "V", board: "V", technical: "V" },
+  upload: { compliance: "M", business: "X", board: "X", technical: "M" },
+  participants: { compliance: "V", business: "V", board: "V", technical: "M" },
+  integrations: { compliance: "M", business: "V", board: "V", technical: "M" },
+  compliance: { compliance: "M", business: "V", board: "V", technical: "V" },
+  issues: { compliance: "M", business: "M", board: "V", technical: "M" },
+  settings: { compliance: "X", business: "X", board: "X", technical: "M" },
 };
 
 export const can = (role: Role, mod: ModuleKey): Capability => CAPS[mod]?.[role] ?? "X";
 export const visible = (role: Role, mod: ModuleKey) => can(role, mod) !== "X";
 export const canManage = (role: Role, mod: ModuleKey) => can(role, mod) === "M";
-

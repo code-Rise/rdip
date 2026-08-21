@@ -1,325 +1,366 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AppShell, PrimaryButton, SecondaryButton, SectionCard } from "@/components/AppShell";
-import { StatusBadge } from "@/components/StatusBadge";
-import { useRole } from "@/context/RoleContext";
-import { canManage } from "@/lib/roles";
 import { useState } from "react";
-import {
-  User,
-  Shield,
-  Bell,
-  Key,
-  Sliders,
-  Save,
-  RefreshCw,
-  Eye,
-  EyeOff,
-  Check,
-  ChevronRight,
-  Download,
-  Building,
-  Lock,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { PageHeader, PrimaryButton, SecondaryButton, AppShell } from "@/components/AppShell";
+import { Modal, Field, inputClass } from "@/components/Modal";
+import { apiGet, apiPost } from "@/lib/api";
 
 export const Route = createFileRoute("/settings")({
-  component: Settings,
+  component: SettingsRoute,
 });
 
-type Section = "org" | "apikeys" | "security" | "compliance" | "riskScore";
+const TABS = ["Templates", "Document types"] as const;
 
-const NAV_ITEMS: { id: Section; label: string; icon: typeof User }[] = [
-  { id: "org",         label: "Organization & Branding", icon: Building },
-  { id: "apikeys",     label: "API Keys & Integrations", icon: Key },
-  { id: "security",    label: "Security Policies & MFA", icon: Shield },
-  { id: "compliance",  label: "Deadline Lead Times",     icon: Bell },
-  { id: "riskScore",   label: "Participant Risk Weights", icon: Sliders },
-];
-
-type ApiKeyItem = {
-  id: string;
-  name: string;
-  keyMasked: string;
-  owner: string;
-  created: string;
-  status: "active" | "inactive";
-};
-
-const INITIAL_API_KEYS: ApiKeyItem[] = [
-  { id: "KEY-101", name: "Core Banking Automated Pull Key", keyMasked: "sk_live_bk_98••••••••••••34a", owner: "Technical Lead", created: "2026-01-12", status: "active" },
-  { id: "KEY-102", name: "Mobile Money Ingestion Token", keyMasked: "sk_live_momo_41••••••••••98f", owner: "Integration Dev", created: "2026-03-04", status: "active" },
-];
-
-function Settings() {
-  const { role } = useRole();
-  const canManageSettings = canManage(role, "settings");
-
-  const [activeSection, setActiveSection] = useState<Section>("org");
-  const [saved, setSaved]                   = useState(false);
-
-  // Org Settings (§5.14 REQ-SET-001)
-  const [orgName, setOrgName]           = useState("RSwitch Ltd (Rwanda National Switch)");
-  const [timezone, setTimezone]         = useState("Central Africa Time (CAT / Kigali GMT+2)");
-  const [dateFormat, setDateFormat]     = useState("YYYY-MM-DD (ISO 8601)");
-
-  // API Keys (§5.14 REQ-SET-002)
-  const [apiKeys, setApiKeys]           = useState<ApiKeyItem[]>(INITIAL_API_KEYS);
-  const [newKeyName, setNewKeyName]     = useState("");
-
-  // Security Policies (§5.14 REQ-SET-003)
-  const [mfaEnforced, setMfaEnforced]   = useState(true);
-  const [sessionTimeout, setSessionTimeout] = useState("30");
-
-  // Lead Times (§5.14 REQ-SET-004)
-  const [remind14, setRemind14]         = useState(true);
-  const [remind7, setRemind7]           = useState(true);
-  const [remind1, setRemind1]           = useState(true);
-
-  // Risk Scoring Weights (§5.6 REQ-P360-011)
-  const [wIntegration, setWIntegration] = useState("30");
-  const [wCompliance, setWCompliance]   = useState("30");
-  const [wIncident, setWIncident]     = useState("20");
-  const [wOverdue, setWOverdue]         = useState("20");
-
-  function triggerSave() {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
-  }
-
-  function handleCreateKey() {
-    if (!newKeyName) return;
-    const created: ApiKeyItem = {
-      id: `KEY-10${apiKeys.length + 1}`,
-      name: newKeyName,
-      keyMasked: `sk_live_${Date.now()}••••••••a7`,
-      owner: `${role.toUpperCase()} User`,
-      created: new Date().toISOString().split("T")[0],
-      status: "active",
-    };
-    setApiKeys([...apiKeys, created]);
-    setNewKeyName("");
-  }
-
-  function handleRevokeKey(id: string) {
-    setApiKeys((prev) =>
-      prev.map((k) => (k.id === id ? { ...k, status: "inactive" } : k))
-    );
-  }
-
-  function handleExportAuditCSV() {
-    alert("Exporting full system audit log as CSV format (§5.14 REQ-SET-005)…");
-  }
+function SettingsRoute() {
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Templates");
 
   return (
-    <AppShell
-      title="Settings"
-      subtitle="Security, APIs & Parameters"
-      breadcrumb="ADMIN › SETTINGS"
-      scope="System Level"
-      primaryAction={
-        <div className="flex items-center gap-2">
-          <SecondaryButton icon={<Download className="h-4 w-4" />} onClick={handleExportAuditCSV}>
-            Export Audit Log CSV (REQ-SET-005)
-          </SecondaryButton>
-          {canManageSettings && (
-            <PrimaryButton icon={<Save className="h-4 w-4" />} onClick={triggerSave}>
-              {saved ? "Saved Successfully!" : "Save Changes"}
-            </PrimaryButton>
-          )}
-        </div>
-      }
-    >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left 4 cols: Settings Nav */}
-        <div className="lg:col-span-4 space-y-2">
-          <h2 className="font-bold text-xs uppercase tracking-wider text-slate-400 mb-2">Configuration Sections</h2>
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeSection === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveSection(item.id)}
-                className={`w-full p-3.5 rounded-2xl border text-xs font-semibold flex items-center justify-between transition-all cursor-pointer ${
-                  active
-                    ? "bg-[#56B4D3] text-[#092E3D] border-[#56B4D3] shadow-xs"
-                    : "bg-white/80 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
-                </div>
-                <ChevronRight className="h-4 w-4 opacity-60" />
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Right 8 cols: Active Section Settings Form */}
-        <div className="lg:col-span-8 space-y-5">
-          {activeSection === "org" && (
-            <SectionCard title="Branding">
-              <div className="space-y-4 text-xs">
-                <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Organization Full Name</label>
-                  <input
-                    type="text"
-                    value={orgName}
-                    onChange={(e) => setOrgName(e.target.value)}
-                    className="w-full h-9 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Default Timezone</label>
-                  <input
-                    type="text"
-                    value={timezone}
-                    onChange={(e) => setTimezone(e.target.value)}
-                    className="w-full h-9 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Default Date Format</label>
-                  <input
-                    type="text"
-                    value={dateFormat}
-                    onChange={(e) => setDateFormat(e.target.value)}
-                    className="w-full h-9 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono focus:outline-none"
-                  />
-                </div>
-              </div>
-            </SectionCard>
-          )}
-
-          {activeSection === "apikeys" && (
-            <SectionCard title="API Keys">
-              <div className="space-y-4 text-xs">
-                {canManageSettings && (
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={newKeyName}
-                      onChange={(e) => setNewKeyName(e.target.value)}
-                      placeholder="e.g. Core Banking API Connector Key"
-                      className="flex-1 h-9 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none"
-                    />
-                    <PrimaryButton icon={<Plus className="h-3.5 w-3.5" />} onClick={handleCreateKey}>
-                      Create API Key
-                    </PrimaryButton>
-                  </div>
-                )}
-
-                <div className="space-y-2 font-mono">
-                  {apiKeys.map((k) => (
-                    <div key={k.id} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-between">
-                      <div>
-                        <span className="font-bold text-slate-900 dark:text-white font-sans block">{k.name}</span>
-                        <span className="text-[11px] text-[#56B4D3]">{k.keyMasked}</span>
-                        <span className="text-[10px] text-slate-400 block mt-0.5">Created: {k.created} by {k.owner}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <StatusBadge status={k.status === "active" ? "healthy" : "failed"} />
-                        {k.status === "active" && canManageSettings && (
-                          <button
-                            onClick={() => handleRevokeKey(k.id)}
-                            className="text-red-500 hover:underline font-sans font-semibold text-[11px] cursor-pointer"
-                          >
-                            Revoke
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </SectionCard>
-          )}
-
-          {activeSection === "security" && (
-            <SectionCard title="Security & MFA">
-              <div className="space-y-4 text-xs">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800">
-                  <div>
-                    <span className="font-bold text-slate-900 dark:text-white block">Enforce Multi-Factor Authentication (MFA TOTP)</span>
-                    <span className="text-[11px] text-slate-500">Require all users to enter 6-digit authenticator TOTP code on login (§5.1 REQ-AUTH-002)</span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={mfaEnforced}
-                    onChange={(e) => setMfaEnforced(e.target.checked)}
-                    className="accent-[#56B4D3] h-5 w-5 cursor-pointer"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Session Inactivity Timeout (Minutes)</label>
-                  <input
-                    type="text"
-                    value={sessionTimeout}
-                    onChange={(e) => setSessionTimeout(e.target.value)}
-                    className="w-full h-9 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-mono focus:outline-none"
-                  />
-                  <span className="text-[11px] text-slate-400 mt-1 block">Default: 30 minutes of inactivity before re-authentication (REQ-AUTH-005).</span>
-                </div>
-              </div>
-            </SectionCard>
-          )}
-
-          {activeSection === "compliance" && (
-            <SectionCard title="Reminders">
-              <div className="space-y-3 text-xs">
-                <p className="text-slate-500">Configure automated email and in-app reminder trigger lead times before compliance due dates:</p>
-                <div className="space-y-2">
-                  <label className="flex items-center gap-2 cursor-pointer font-mono">
-                    <input type="checkbox" checked={remind14} onChange={(e) => setRemind14(e.target.checked)} className="accent-[#56B4D3] h-4 w-4" />
-                    <span>Send reminder 14 days before due date</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer font-mono">
-                    <input type="checkbox" checked={remind7} onChange={(e) => setRemind7(e.target.checked)} className="accent-[#56B4D3] h-4 w-4" />
-                    <span>Send reminder 7 days before due date</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer font-mono">
-                    <input type="checkbox" checked={remind1} onChange={(e) => setRemind1(e.target.checked)} className="accent-[#56B4D3] h-4 w-4" />
-                    <span>Send urgent reminder 1 day before due date</span>
-                  </label>
-                </div>
-              </div>
-            </SectionCard>
-          )}
-
-          {activeSection === "riskScore" && (
-            <SectionCard title="Risk Weights">
-              <div className="space-y-3 text-xs">
-                <p className="text-slate-500">
-                  Configure indicator category weights for the Participant 360 Risk Assessment composite score (MUST total 100%):
-                </p>
-                <div className="grid grid-cols-2 gap-3 font-mono">
-                  <div>
-                    <label className="block text-slate-700 dark:text-slate-300 font-bold mb-1">Integration Reliability Weight (%)</label>
-                    <input type="text" value={wIntegration} onChange={(e) => setWIntegration(e.target.value)} className="w-full h-9 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
-                  </div>
-                  <div>
-                    <label className="block text-slate-700 dark:text-slate-300 font-bold mb-1">Compliance Adherence Weight (%)</label>
-                    <input type="text" value={wCompliance} onChange={(e) => setWCompliance(e.target.value)} className="w-full h-9 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
-                  </div>
-                  <div>
-                    <label className="block text-slate-700 dark:text-slate-300 font-bold mb-1">Incident Frequency Weight (%)</label>
-                    <input type="text" value={wIncident} onChange={(e) => setWIncident(e.target.value)} className="w-full h-9 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
-                  </div>
-                  <div>
-                    <label className="block text-slate-700 dark:text-slate-300 font-bold mb-1">Overdue Submission Rate Weight (%)</label>
-                    <input type="text" value={wOverdue} onChange={(e) => setWOverdue(e.target.value)} className="w-full h-9 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
-                  </div>
-                </div>
-              </div>
-            </SectionCard>
-          )}
-        </div>
+    <AppShell crumb="Configuration">
+      <PageHeader
+        title="Configuration"
+        description="Templates and required document types are data, not code. Admins change them here."
+      />
+      <div className="flex gap-1 px-14 pb-5">
+        {TABS.map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className={`h-8 rounded px-3 text-[13px] ${tab === t ? "bg-[#EBEBEB] font-medium" : "text-ink-muted hover:bg-hover"}`}
+          >
+            {t}
+          </button>
+        ))}
       </div>
+      <hr className="border-border" />
+      {tab === "Templates" ? <TemplatesPanel /> : <DocTypesPanel />}
     </AppShell>
+  );
+}
+
+function TemplatesPanel() {
+  const queryClient = useQueryClient();
+  const { data: templates } = useQuery({
+    queryKey: ["templates"],
+    queryFn: () => apiGet("/templates"),
+  });
+  const { data: participants } = useQuery({
+    queryKey: ["participants"],
+    queryFn: () => apiGet("/participants"),
+  });
+  const [activeId, setActiveId] = useState<number | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [addingColumn, setAddingColumn] = useState(false);
+  const byId = new Map<number, any>((participants ?? []).map((p: any) => [p.id, p]));
+
+  const active = (templates ?? []).find((t: any) => t.id === (activeId ?? templates?.[0]?.id));
+  const { data: columns } = useQuery({
+    queryKey: ["template-columns", active?.id],
+    queryFn: () => apiGet(`/templates/${active.id}/columns`),
+    enabled: !!active,
+  });
+
+  const publish = useMutation({
+    mutationFn: () => apiPost(`/templates/${active.id}/publish`, {}),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["templates"] }),
+  });
+
+  return (
+    <div className="grid grid-cols-[260px_1fr] gap-8 px-14 py-8">
+      <div className="overflow-hidden rounded-lg border border-border bg-white">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3 text-[10px] uppercase tracking-wide text-ink-muted">
+          FSP templates
+          <button onClick={() => setCreating(true)} className="text-black underline">
+            New
+          </button>
+        </div>
+        {(templates ?? []).map((t: any) => (
+          <button
+            key={t.id}
+            onClick={() => setActiveId(t.id)}
+            className={`flex w-full flex-col items-start gap-0.5 border-b border-border-soft px-4 py-3 text-left ${
+              active?.id === t.id ? "bg-hover-strong" : "bg-white hover:bg-hover"
+            }`}
+          >
+            <span className="font-medium">{t.name}</span>
+            <span className="text-[11px] text-ink-muted">
+              v{t.version} · {byId.get(t.participant_id)?.name ?? t.participant_id}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {active ? (
+        <div className="overflow-hidden rounded-lg border border-border bg-white">
+          <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
+            <div>
+              <h3 className="text-[15px] font-semibold">{active.name}</h3>
+              <p className="text-[13px] text-ink-muted">
+                v{active.version} · applies to {byId.get(active.participant_id)?.name}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <SecondaryButton className="h-8 px-3" onClick={() => setAddingColumn(true)}>
+                Add column
+              </SecondaryButton>
+              <PrimaryButton
+                className="h-8 px-3"
+                onClick={() => publish.mutate()}
+                disabled={publish.isPending}
+              >
+                Publish version
+              </PrimaryButton>
+            </div>
+          </div>
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-border text-[10px] uppercase tracking-wide text-ink-muted">
+                <th className="px-6 py-2 text-left font-medium">Column</th>
+                <th className="px-3 py-2 text-left font-medium">Type</th>
+                <th className="px-3 py-2 text-left font-medium">Rule</th>
+                <th className="px-6 py-2 text-right font-medium">Required</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(columns ?? []).map((c: any) => (
+                <tr key={c.id} className="border-b border-border-soft">
+                  <td className="px-6 py-2.5 font-mono text-xs">{c.name}</td>
+                  <td className="px-3 py-2.5 text-ink-muted">{c.type}</td>
+                  <td className="px-3 py-2.5 text-ink-muted">{c.rule || "—"}</td>
+                  <td className="px-6 py-2.5 text-right">{c.required ? "Required" : "Optional"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="p-6 text-ink-muted">No template selected yet.</div>
+      )}
+
+      {creating && (
+        <NewTemplateDialog
+          participants={participants ?? []}
+          onClose={() => setCreating(false)}
+          onSaved={() => queryClient.invalidateQueries({ queryKey: ["templates"] })}
+        />
+      )}
+      {addingColumn && active && (
+        <AddColumnDialog
+          templateId={active.id}
+          onClose={() => setAddingColumn(false)}
+          onSaved={() =>
+            queryClient.invalidateQueries({ queryKey: ["template-columns", active.id] })
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+function NewTemplateDialog({
+  participants,
+  onClose,
+  onSaved,
+}: {
+  participants: any[];
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [participantId, setParticipantId] = useState(participants[0]?.id ?? "");
+  const [name, setName] = useState("");
+  const mutation = useMutation({
+    mutationFn: () =>
+      apiPost("/templates", {
+        participant_id: Number(participantId),
+        name,
+        version: 1,
+        applies_to: "",
+      }),
+    onSuccess: () => {
+      onSaved();
+      onClose();
+    },
+  });
+
+  return (
+    <Modal title="New template" onClose={onClose}>
+      <Field label="Participant">
+        <select
+          className={inputClass}
+          value={participantId}
+          onChange={(e) => setParticipantId(e.target.value)}
+        >
+          {participants.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Template name">
+        <input
+          className={inputClass}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. Monthly transaction report"
+        />
+      </Field>
+      <PrimaryButton
+        className="w-full justify-center"
+        onClick={() => mutation.mutate()}
+        disabled={!name.trim() || mutation.isPending}
+      >
+        Create
+      </PrimaryButton>
+    </Modal>
+  );
+}
+
+const COLUMN_TYPES = ["string", "number", "date", "enum"];
+
+function AddColumnDialog({
+  templateId,
+  onClose,
+  onSaved,
+}: {
+  templateId: number;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [type, setType] = useState("string");
+  const [rule, setRule] = useState("");
+  const [required, setRequired] = useState(true);
+  const mutation = useMutation({
+    mutationFn: () =>
+      apiPost(`/templates/${templateId}/columns`, { name, type, rule, required, position: 0 }),
+    onSuccess: () => {
+      onSaved();
+      onClose();
+    },
+  });
+
+  return (
+    <Modal title="Add column" onClose={onClose}>
+      <Field label="Column name">
+        <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      <Field label="Type">
+        <select className={inputClass} value={type} onChange={(e) => setType(e.target.value)}>
+          {COLUMN_TYPES.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Rule (optional, e.g. regex:^[0-9]+$)">
+        <input className={inputClass} value={rule} onChange={(e) => setRule(e.target.value)} />
+      </Field>
+      <label className="mb-4 flex items-center gap-2 text-[13px]">
+        <input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} />
+        Required
+      </label>
+      <PrimaryButton
+        className="w-full justify-center"
+        onClick={() => mutation.mutate()}
+        disabled={!name.trim() || mutation.isPending}
+      >
+        Add column
+      </PrimaryButton>
+    </Modal>
+  );
+}
+
+function DocTypesPanel() {
+  const queryClient = useQueryClient();
+  const { data: docTypes } = useQuery({
+    queryKey: ["document-types"],
+    queryFn: () => apiGet("/documents/types"),
+  });
+  const [adding, setAdding] = useState(false);
+
+  return (
+    <div className="max-w-[900px] px-14 py-8">
+      <div className="overflow-hidden rounded-lg border border-border bg-white">
+        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
+          <div>
+            <h3 className="text-[15px] font-semibold">Required document types</h3>
+            <p className="text-[13px] text-ink-muted">
+              A required type with no upload shows as Missing on the participant.
+            </p>
+          </div>
+          <SecondaryButton className="h-8 px-3" onClick={() => setAdding(true)}>
+            Add type
+          </SecondaryButton>
+        </div>
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-border text-[10px] uppercase tracking-wide text-ink-muted">
+              <th className="px-6 py-2 text-left font-medium">Type</th>
+              <th className="px-6 py-2 text-left font-medium">Renewal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(docTypes ?? []).map((t: any) => (
+              <tr key={t.id} className="border-b border-border-soft">
+                <td className="px-6 py-2.5">{t.name}</td>
+                <td className="px-6 py-2.5 text-ink-muted">
+                  {t.renewal_months ? `Every ${t.renewal_months} months` : "No expiry"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {adding && (
+        <AddDocTypeDialog
+          onClose={() => setAdding(false)}
+          onSaved={() => queryClient.invalidateQueries({ queryKey: ["document-types"] })}
+        />
+      )}
+    </div>
+  );
+}
+
+function AddDocTypeDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+  const [name, setName] = useState("");
+  const [renewalMonths, setRenewalMonths] = useState("");
+  const mutation = useMutation({
+    mutationFn: () =>
+      apiPost("/documents/types", {
+        name,
+        renewal_months: renewalMonths ? Number(renewalMonths) : null,
+      }),
+    onSuccess: () => {
+      onSaved();
+      onClose();
+    },
+  });
+
+  return (
+    <Modal title="Add document type" onClose={onClose}>
+      <Field label="Name">
+        <input
+          className={inputClass}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. Operating licence"
+        />
+      </Field>
+      <Field label="Renewal period, in months (leave blank if it never expires)">
+        <input
+          className={inputClass}
+          value={renewalMonths}
+          onChange={(e) => setRenewalMonths(e.target.value)}
+          type="number"
+        />
+      </Field>
+      <PrimaryButton
+        className="w-full justify-center"
+        onClick={() => mutation.mutate()}
+        disabled={!name.trim() || mutation.isPending}
+      >
+        Add type
+      </PrimaryButton>
+    </Modal>
   );
 }
